@@ -1,0 +1,13 @@
+{# Formats a metric value: number, percent (0–1), duration (seconds) or decimal. #}
+{% macro value(v, format) %}
+  {%- if format == 'percent' -%}{{ (v * 100)|number_format(1) }} %
+  {%- elseif format == 'duration' -%}{{ (v // 60) }}:{{ '%02d'|format(v % 60) }}
+  {%- elseif format == 'decimal' -%}{{ v|number_format(2) }}
+  {%- else -%}{{ v|round|number }}{%- endif -%}
+{% endmacro %}
+{% macro change(now, before) %}
+  {%- if before > 0 -%}
+    {%- set pct = ((now - before) / before * 100)|round -%}
+    <span class="tr-change {{ pct >= 0 ? 'up' : 'down' }}">{{ pct >= 0 ? '+' }}{{ pct }} %</span>
+  {%- endif -%}
+{% endmacro %}

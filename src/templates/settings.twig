@@ -38,6 +38,29 @@
   disabled: 'sidebarSources' in overridden, warning: s.warn(overridden, 'sidebarSources'),
 }) }}
 
+{{ forms.selectField({
+  label: 'Colour scheme of the widgets'|t('traffic'),
+  name: 'colourScheme', value: settings.colourScheme,
+  options: [
+    { value: 'blue', label: 'Blue'|t('traffic') },
+    { value: 'ocean', label: 'Ocean'|t('traffic') },
+    { value: 'forest', label: 'Forest'|t('traffic') },
+    { value: 'sunset', label: 'Sunset'|t('traffic') },
+    { value: 'mono', label: 'Grey'|t('traffic') },
+  ],
+  disabled: 'colourScheme' in overridden, warning: s.warn(overridden, 'colourScheme'),
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'Compact lists'|t('traffic'), name: 'compact', on: settings.compact,
+  disabled: 'compact' in overridden, warning: s.warn(overridden, 'compact'),
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'Slim bars'|t('traffic'), name: 'slimBars', on: settings.slimBars,
+  disabled: 'slimBars' in overridden, warning: s.warn(overridden, 'slimBars'),
+}) }}
+
 <p>
   <a class="btn" href="{{ url('traffic/ai') }}">{{ 'AI'|t('traffic') }}</a>
   <a class="btn" href="{{ url('traffic/rules') }}">{{ 'AI rules'|t('traffic') }}</a>

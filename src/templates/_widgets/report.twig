@@ -1,0 +1,45 @@
+{% import 'traffic/_widgets/_format' as f %}
+{% if data is null %}
+  {% include 'traffic/_widgets/_notConfigured' %}
+{% elseif widget.chart == 'counter' %}
+  <div class="tr-big">{{ f.value(data.value, format) }}</div>
+  <p>{{ f.change(data.value, data.before) }} <span class="light smalltext">{{ 'compared with the {n} days before'|t('traffic', { n: widget.days }) }}</span></p>
+{% elseif widget.chart == 'line' %}
+  {% set values = data.points|values %}
+  {% set max = max(values|merge([1])) %}
+  {% set n = values|length %}
+  {% set pts = [] %}
+  {% for i, v in values %}
+    {% set pts = pts|merge([(n > 1 ? i / (n - 1) * 300 : 0)|round(1) ~ ',' ~ (100 - v / max * 95)|round(1)]) %}
+  {% endfor %}
+  <svg class="tr-line" viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="{{ widget.getTitle() }}">
+    <polyline points="0,100 {{ pts|join(' ') }} 300,100" fill="var(--tr-8)" stroke="none"/>
+    <polyline points="{{ pts|join(' ') }}" fill="none" stroke="var(--tr-1)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="tr-row smalltext light"><span>{{ data.points|keys|first|date('short') }}</span><span>{{ 'Max'|t('traffic') }} {{ f.value(max, format) }}</span><span>{{ data.points|keys|last|date('short') }}</span></div>
+{% elseif data.slices|length == 0 %}
+  <p class="light">{{ 'No data in this period.'|t('traffic') }}</p>
+{% elseif widget.chart == 'bar' %}
+  {% set top = data.slices|first.value ?: 1 %}
+  <ul class="tr-list">
+    {% for s in data.slices %}
+      <li><div class="tr-row"><span class="tr-label">{{ s.label }}</span><span class="tr-value">{{ f.value(s.value, format) }}</span></div>
+        <div class="tr-meter"><span style="width: {{ (s.value / top * 100)|round(1) }}%"></span></div></li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {% set stops = [] %}{% set acc = 0 %}
+  {% for s in data.slices %}
+    {% set share = data.total ? s.value / data.total * 100 : 0 %}
+    {% set stops = stops|merge(['var(--tr-' ~ loop.index ~ ') ' ~ acc|round(2) ~ '% ' ~ (acc + share)|round(2) ~ '%']) %}
+    {% set acc = acc + share %}
+  {% endfor %}
+  <div class="tr-pie-wrap">
+    <div class="tr-pie" role="img" aria-label="{{ widget.getTitle() }}" style="background: conic-gradient({{ stops|join(', ') }});"></div>
+    <ul class="tr-legend-list">
+      {% for s in data.slices %}
+        <li><i style="background: var(--tr-{{ loop.index }})"></i>{{ s.label }} <span class="light">{{ (data.total ? s.value / data.total * 100 : 0)|round }} %</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}

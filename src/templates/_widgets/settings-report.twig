@@ -1,0 +1,18 @@
+{% import '_includes/forms' as forms %}
+{{ forms.selectField({
+  label: 'Metric'|t('traffic'), name: 'metric', value: widget.metric,
+  options: metrics|map((m, k) => { value: k, label: m.label })|values,
+}) }}
+{{ forms.selectField({
+  label: 'Chart'|t('traffic'), name: 'chart', value: widget.chart,
+  options: [
+    { value: 'counter', label: 'Counter'|t('traffic') },
+    { value: 'line', label: 'Line (per day)'|t('traffic') },
+    { value: 'bar', label: 'Bars'|t('traffic') },
+    { value: 'pie', label: 'Pie'|t('traffic') },
+  ],
+}) }}
+{{ forms.selectField({
+  label: 'Split by (bars and pie)'|t('traffic'), name: 'dimension', value: widget.dimension,
+  options: dimensions|map((label, k) => { value: k, label: label })|values,
+}) }}

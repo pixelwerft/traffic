@@ -1,0 +1,8 @@
+{% import '_includes/forms' as forms %}
+{{ forms.selectField({
+  label: 'List'|t('traffic'), name: 'preset', value: widget.preset,
+  options: presets|map((p, k) => { value: k, label: p.label })|values,
+}) }}
+{{ forms.textField({
+  label: 'Rows'|t('traffic'), name: 'limit', value: widget.limit, type: 'number', min: 3, max: 50, size: 4,
+}) }}

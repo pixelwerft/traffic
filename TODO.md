@@ -9,7 +9,8 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 - [ ] Verify the current user agents with each provider before building the bot list
 - [ ] Check which GA4 Data API dimensions exist for downloads, screen resolutions and exit pages
 - [ ] Match GA4 page paths to element URLs (language prefixes, trailing slashes)
-- [ ] Check the licences of the flag and browser / OS logo sets
+- [ ] Test GA4 with a real property: overview, report, ranking presets (downloads: `fileName`, key events), sidebar block, AI referrals from GA4
+- [ ] Browser and OS logos: left out for now (trademarks of their owners). Decide whether to add neutral icons
 - [ ] Legal review of the legal text suggestions (de, fr, it, en)
 - [ ] Decide the release channel: Plugin Store at 1.0.0 or private first
 - [ ] Test in throwaway DDEV installs (MySQL, MariaDB, PostgreSQL)
@@ -30,3 +31,10 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 - [ ] Authenticity check of bots: reverse DNS and published IP ranges
 
 ## Done
+
+- [x] AI watch, AI rules with robots.txt and 403, signal for bots that ignore robots.txt, legal text suggestions
+- [x] GA4 connection with service account, connection check (settings and console), AI referrals from GA4
+- [x] Page performance block in the sidebar (entries, categories, other elements with a URL)
+- [x] Dashboard widgets: overview, report, ranking with presets; date range per widget; colour schemes, compact, slim bars; country flags (emoji, no image files)
+- [x] Navigation item on demand with its own permission
+- [x] Tested in a throwaway DDEV install (MariaDB): counting, 404, 403, robots.txt, rules form, every CP page, widgets, sidebar block, GA4 error handling

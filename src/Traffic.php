@@ -19,7 +19,13 @@ use craft\web\twig\variables\Cp as CpVariable;
 use craft\web\UrlManager;
 use pixelwerft\traffic\models\Settings;
 use pixelwerft\traffic\services\Rules;
+use pixelwerft\traffic\services\Reports;
 use pixelwerft\traffic\services\Watch;
+use pixelwerft\traffic\widgets\OverviewWidget;
+use pixelwerft\traffic\widgets\RankedWidget;
+use pixelwerft\traffic\widgets\ReportWidget;
+use craft\events\RegisterComponentTypesEvent;
+use craft\services\Dashboard;
 use pixelwerft\traffic\sources\Ga4;
 use pixelwerft\traffic\sources\SourceInterface;
 use pixelwerft\traffic\web\twig\Extension;
@@ -31,6 +37,7 @@ use yii\base\Event;
  * @property-read Watch $watch
  * @property-read Rules $rules
  * @property-read Ga4 $ga4
+ * @property-read Reports $reports
  * @method Settings getSettings()
  */
 class Traffic extends Plugin
@@ -51,6 +58,7 @@ class Traffic extends Plugin
                 'watch' => Watch::class,
                 'rules' => Rules::class,
                 'ga4' => Ga4::class,
+                'reports' => Reports::class,
             ],
         ];
     }
@@ -69,6 +77,11 @@ class Traffic extends Plugin
         $this->registerCpRoutes();
         $this->registerSiteRoutes();
         $this->registerSidebar();
+        Event::on(Dashboard::class, Dashboard::EVENT_REGISTER_WIDGET_TYPES, function(RegisterComponentTypesEvent $event) {
+            $event->types[] = OverviewWidget::class;
+            $event->types[] = ReportWidget::class;
+            $event->types[] = RankedWidget::class;
+        });
         Craft::$app->getView()->registerTwigExtension(new Extension());
 
         if (Craft::$app instanceof WebApplication) {

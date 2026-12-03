@@ -1,0 +1,20 @@
+{% import 'traffic/_widgets/_format' as f %}
+{% if data is null %}
+  {% include 'traffic/_widgets/_notConfigured' %}
+{% elseif data.rows|length == 0 %}
+  <p class="light">{{ 'No data in this period.'|t('traffic') }}</p>
+{% else %}
+  {% set top = data.rows|first.value ?: 1 %}
+  <ul class="tr-list">
+    {% for r in data.rows %}
+      <li>
+        <div class="tr-row">
+          <span class="tr-label" title="{{ r.label }}">{% if r.flag %}<span aria-hidden="true">{{ r.flag }}</span> {% endif %}{{ r.label == '(direct)' ? 'Direct'|t('traffic') : (r.label == '(not set)' ? 'Unknown'|t('traffic') : r.label) }}</span>
+          <span class="tr-value">{{ r.value|round|number }}<span class="tr-share">{{ (data.total ? r.value / data.total * 100 : 0)|round }} %</span></span>
+        </div>
+        <div class="tr-meter"><span style="width: {{ (r.value / top * 100)|round(1) }}%"></span></div>
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="light smalltext" style="margin-top: 6px;">{{ metricLabel }}</p>
+{% endif %}

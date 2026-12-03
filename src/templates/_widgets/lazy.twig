@@ -1,0 +1,15 @@
+{# Placeholder of a widget; the content is loaded from traffic/widgets/body after the dashboard. #}
+{% set id = 'tr-w-' ~ widget.id ~ '-' ~ random() %}
+<div id="{{ id }}" class="{{ widget.lookClasses() }}" data-widget-id="{{ widget.id }}">
+  <p class="light">{{ 'Loading…'|t('traffic') }}</p>
+</div>
+{% include 'traffic/_widgets/styles' %}
+{% js %}
+(function() {
+  var el = document.getElementById({{ id|json_encode|raw }});
+  if (!el || !el.dataset.widgetId) { return; }
+  Craft.sendActionRequest('GET', 'traffic/widgets/body', { params: { widgetId: el.dataset.widgetId } })
+    .then(function(response) { el.innerHTML = response.data.html; })
+    .catch(function() { el.innerHTML = '<p class="light">' + {{ 'The figures could not be loaded.'|t('traffic')|json_encode|raw }} + '</p>'; });
+})();
+{% endjs %}

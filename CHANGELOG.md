@@ -7,6 +7,14 @@ All notable changes to this project are documented in this file. The format is b
 ## Unreleased
 
 ### Added
+- Google Analytics 4 through the Data API with a service account (no Google client library), cached reports, adapter
+  interface for further sources, connection check in the settings and as `php craft traffic/ga4/check`.
+- Dashboard widgets «Traffic overview», «Traffic report» (counter, line, bars, pie) and «Traffic ranking» (17 lists),
+  each with its own site and date range, loaded after the dashboard.
+- Page performance block in the sidebar of the edit screen of every published element with a URL: GA4 figures, trend,
+  top sources, AI bots and visits from AI services. Per section and category group.
+- Colour schemes, compact lists, slim bars; country flags.
+- Visits from AI services according to GA4 on the «AI» page.
 - AI watch: AI bots recognised by their user agent (training, AI search, live fetch) and visits referred by AI
   services (Referer, `utm_source`), counted per day, site, page and status code. No IP addresses, no cookies.
 - «AI» page: requests per day and category, bots with the pages they read, most read pages, status codes, visits from

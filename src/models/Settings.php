@@ -54,6 +54,21 @@ class Settings extends Model
     public array $sidebarSources = ['*'];
 
     /**
+     * @var string Colours of charts and bars: `blue`, `ocean`, `forest`, `sunset` or `mono`.
+     */
+    public string $colourScheme = 'blue';
+
+    /**
+     * @var bool Tighter rows in the widgets.
+     */
+    public bool $compact = false;
+
+    /**
+     * @var bool Thin bars in the ranked lists.
+     */
+    public bool $slimBars = false;
+
+    /**
      * The «everywhere» checkbox posts `*` as a string, nothing ticked posts an empty string.
      */
     public function setAttributes($values, $safeOnly = true): void
@@ -68,7 +83,8 @@ class Settings extends Model
     protected function defineRules(): array
     {
         return [
-            [['showInNav', 'aiWatch', 'aiReferrals', 'aiControl'], 'boolean'],
+            [['showInNav', 'aiWatch', 'aiReferrals', 'aiControl', 'compact', 'slimBars'], 'boolean'],
+            [['colourScheme'], 'in', 'range' => ['blue', 'ocean', 'forest', 'sunset', 'mono']],
             [['cacheDuration'], 'integer', 'min' => 0],
             [['ga4Credentials'], 'string'],
             [['ga4PropertyIds', 'sidebarSources'], 'safe'],

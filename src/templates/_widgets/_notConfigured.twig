@@ -1,0 +1,5 @@
+{% if configured %}
+  <p class="light">{{ 'Google Analytics did not answer. Check the connection in the plugin settings.'|t('traffic') }}</p>
+{% else %}
+  <p class="light">{{ 'Google Analytics is not set up for this site. Add the service account key and the property ID in the plugin settings.'|t('traffic') }}</p>
+{% endif %}

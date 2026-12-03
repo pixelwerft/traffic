@@ -4,11 +4,40 @@
 [![PHP](https://img.shields.io/badge/PHP-%3E%3D8.2-777bb4.svg)](https://php.net/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE.md)
 
-See how AI services use your site, and decide what they may do: which AI bots read which pages, how many visitors
-come from ChatGPT, Perplexity and others, robots.txt and 403 rules per bot and category, and suggested legal texts for
-the imprint and the privacy policy. Google Analytics 4 reports in the control panel follow (see the [roadmap](ROADMAP.md)).
+Google Analytics 4 in the Craft control panel – dashboard widgets and the figures of every page right in its edit
+screen – plus a clear view of how AI services use your site, and control over what they may do: which AI bots read
+which pages, how many visitors come from ChatGPT, Perplexity and others, robots.txt and 403 rules per bot and category,
+and suggested legal texts for the imprint and the privacy policy.
 
 Free and open source (MIT).
+
+## Google Analytics 4
+
+- Reports from the **GA4 Data API** with a service account. No Google client library, no tracking code needed from the
+  plugin – your site keeps its own GA4 snippet (or consent tool).
+- **Dashboard widgets**, each with its own site and date range:
+  - **Traffic overview** – users, sessions, views, engagement rate and session duration compared with the period
+    before, users per day, and the AI figures with a link to the AI page
+  - **Traffic report** – one metric as counter, line, bars or pie
+  - **Traffic ranking** – top pages, entry pages, sources, referrals, search engines, campaigns, countries (with
+    flags), regions, cities, languages, browsers, operating systems, devices, screen resolutions, new vs returning,
+    downloads, key events
+- **Page performance in the sidebar**: the edit screen of every published element with a URL (entries, categories,
+  others) shows views, users, engagement, the trend and the top sources of that page over the last 30 days, plus the
+  AI bots that read it and the visits AI services sent. Loaded after the edit screen, so editing never waits for GA4.
+  Choose the sections and category groups in the settings.
+- Colour schemes, compact lists and slim bars.
+
+### Setup
+
+1. In Google Cloud, create a service account and enable the «Google Analytics Data API».
+2. Download the service account's JSON key and store it outside the web root (or put the JSON into an environment
+   variable).
+3. In GA4, add the service account's email address as «Viewer» to the property.
+4. In the plugin settings, set the key (e.g. `$TRAFFIC_GA4_CREDENTIALS`) and the property ID per site, then click
+   «Check the connection» – or run `php craft traffic/ga4/check`.
+
+Reports are cached (one hour by default).
 
 ## AI watch
 
@@ -85,6 +114,13 @@ return [
     'aiWatch' => true,      // count AI bots
     'aiReferrals' => true,  // count visits referred by AI services
     'aiControl' => true,    // apply the AI rules (all rules are off by default)
+    'ga4Credentials' => '$TRAFFIC_GA4_CREDENTIALS', // path to the JSON key, or the JSON itself
+    'ga4PropertyIds' => ['default' => '$GA4_PROPERTY_ID'], // per site handle
+    'cacheDuration' => 3600,
+    'sidebarSources' => ['*'], // or ['section:<uid>', 'group:<uid>']
+    'colourScheme' => 'blue', // blue, ocean, forest, sunset, mono
+    'compact' => false,
+    'slimBars' => false,
 ];
 ```
 

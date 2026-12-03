@@ -183,6 +183,11 @@ class Ga4 extends Component implements SourceInterface
         if (!$fresh && is_string($token = $cache->get($key))) {
             return $token;
         }
+        // after a failure, wait two minutes before asking Google again (a dashboard asks for several widgets at once)
+        if (!$fresh && is_string($failed = $cache->get($key . ':failed'))) {
+            $this->lastError = $failed;
+            return null;
+        }
 
         $now = time();
         $segments = [
@@ -213,6 +218,7 @@ class Ga4 extends Component implements SourceInterface
         } catch (\Throwable $e) {
             $this->lastError = $this->errorOf($e);
             Craft::warning('GA4 token: ' . $this->lastError, __METHOD__);
+            $cache->set($key . ':failed', $this->lastError, 120);
             return null;
         }
         $token = $data['access_token'] ?? null;
@@ -221,6 +227,7 @@ class Ga4 extends Component implements SourceInterface
             return null;
         }
         $cache->set($key, $token, max(60, (int)($data['expires_in'] ?? 3600) - 300));
+        $cache->delete($key . ':failed');
         return $token;
     }
 
