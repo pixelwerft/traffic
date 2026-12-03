@@ -127,7 +127,6 @@ class Traffic extends Plugin
         if ($user->checkPermission(self::PERMISSION_RULES)) {
             $item['subnav']['rules'] = ['label' => self::t('AI rules'), 'url' => 'traffic/rules'];
         }
-        $item['subnav']['legal'] = ['label' => self::t('Legal texts'), 'url' => 'traffic/legal'];
         if ($user->getIsAdmin()) {
             $item['subnav']['settings'] = ['label' => self::t('Settings'), 'url' => 'settings/plugins/traffic'];
         }
@@ -200,7 +199,6 @@ class Traffic extends Plugin
             $event->rules['traffic/ai'] = 'traffic/ai/index';
             $event->rules['traffic/ai/bot/<bot:[^\/]+>'] = 'traffic/ai/bot';
             $event->rules['traffic/rules'] = 'traffic/rules/index';
-            $event->rules['traffic/legal'] = 'traffic/legal/index';
         });
     }
 

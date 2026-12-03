@@ -57,17 +57,12 @@ Free Craft 5 plugin: Google Analytics 4 reports in the control panel, plus watch
 - Signal when a bot is disallowed in robots.txt but keeps crawling
 - Documented limits: user agents can be faked, AI browsers look like normal browsers, cached pages never reach Craft. The hard block layer is the CDN or WAF
 
-### Legal text suggestions
-
-- Imprint clause on automated access and AI training (search engines exempt, conditions for a permission) and a privacy policy paragraph, in de, fr, it and en
-- Texts follow the active settings, e.g. the retention period
-- Preview with copy buttons in the control panel, optional Twig output
-- Marked as suggestions, without legal guarantee
 
 ## 1.x — next
 
 Candidates, not committed. Details in [TODO.md](TODO.md).
 
+- Legal text suggestions as an add-on: imprint clause on automated access and AI training, privacy policy paragraph, in de, fr, it and en, following the active settings. Built already, kept on the branch `feature/legal-texts`
 - Realtime widget, country drilldown, exit pages, «open in GA4» links
 - GA4 snippet injection, Twig variable, MCP tools
 - AI dashboard widgets, cleanup of old counters

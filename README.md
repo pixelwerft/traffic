@@ -6,8 +6,8 @@
 
 Google Analytics 4 in the Craft control panel – dashboard widgets and the figures of every page right in its edit
 screen – plus a clear view of how AI services use your site, and control over what they may do: which AI bots read
-which pages, how many visitors come from ChatGPT, Perplexity and others, robots.txt and 403 rules per bot and category,
-and suggested legal texts for the imprint and the privacy policy.
+which pages, how many visitors come from ChatGPT, Perplexity and others, and robots.txt and 403 rules per bot and
+category.
 
 Free and open source (MIT).
 
@@ -75,14 +75,6 @@ Everything is off until someone switches it on. Search engines are never affecte
 - Pages answered by a cache or CDN never reach Craft – they are neither counted nor blocked. The reliable place to
   block is the CDN or firewall in front of the site.
 
-## Legal texts
-
-Suggestions in German, French, Italian and English, under «Legal texts»:
-
-- a clause for the imprint on automated access and AI training (search engines exempt, conditions for a permission)
-- a paragraph for the privacy policy that describes what the plugin records with the current settings
-
-They are suggestions, not legal advice: adapt them and have them checked before you publish them.
 
 ## Permissions
 

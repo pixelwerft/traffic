@@ -11,12 +11,12 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 - [ ] Match GA4 page paths to element URLs (language prefixes, trailing slashes)
 - [ ] Test GA4 with a real property: overview, report, ranking presets (downloads: `fileName`, key events), sidebar block, AI referrals from GA4
 - [ ] Browser and OS logos: left out for now (trademarks of their owners). Decide whether to add neutral icons
-- [ ] Legal review of the legal text suggestions (de, fr, it, en)
 - [ ] Decide the release channel: Plugin Store at 1.0.0 or private first
 - [ ] Test in throwaway DDEV installs (MySQL, MariaDB, PostgreSQL)
 
 ### Deferred to 1.x
 
+- [ ] Legal text suggestions (on branch `feature/legal-texts`): merge when wanted, legal review of de, fr, it, en before release
 - [ ] Realtime widget: active users plus top pages, countries and devices of the last 30 minutes
 - [ ] Country drilldown (country → cities and regions)
 - [ ] Exit pages, if the GA4 Data API offers a dimension
@@ -32,7 +32,7 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ## Done
 
-- [x] AI watch, AI rules with robots.txt and 403, signal for bots that ignore robots.txt, legal text suggestions
+- [x] AI watch, AI rules with robots.txt and 403, signal for bots that ignore robots.txt
 - [x] GA4 connection with service account, connection check (settings and console), AI referrals from GA4
 - [x] Page performance block in the sidebar (entries, categories, other elements with a URL)
 - [x] Dashboard widgets: overview, report, ranking with presets; date range per widget; colour schemes, compact, slim bars; country flags (emoji, no image files)
