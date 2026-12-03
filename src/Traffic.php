@@ -15,6 +15,8 @@ use craft\web\UrlManager;
 use pixelwerft\traffic\models\Settings;
 use pixelwerft\traffic\services\Rules;
 use pixelwerft\traffic\services\Watch;
+use pixelwerft\traffic\sources\Ga4;
+use pixelwerft\traffic\sources\SourceInterface;
 use pixelwerft\traffic\web\twig\Extension;
 use yii\base\Event;
 
@@ -23,6 +25,7 @@ use yii\base\Event;
  *
  * @property-read Watch $watch
  * @property-read Rules $rules
+ * @property-read Ga4 $ga4
  * @method Settings getSettings()
  */
 class Traffic extends Plugin
@@ -42,6 +45,7 @@ class Traffic extends Plugin
             'components' => [
                 'watch' => Watch::class,
                 'rules' => Rules::class,
+                'ga4' => Ga4::class,
             ],
         ];
     }
@@ -66,6 +70,14 @@ class Traffic extends Plugin
                 $this->watch->handleRequest();
             });
         }
+    }
+
+    /**
+     * The analytics source. Google Analytics 4 for now; the interface leaves room for others.
+     */
+    public function source(): SourceInterface
+    {
+        return $this->ga4;
     }
 
     public static function t(string $message, array $params = []): string

@@ -208,6 +208,37 @@ class Watch extends Component
     }
 
     /**
+     * Sessions from AI services as GA4 sees them (source = the host of an AI service), per service. Null when GA4 is
+     * not set up for the site or does not answer. Counts also visits to cached pages, but only where GA4 is allowed to
+     * run (consent).
+     *
+     * @return array<int,array{agent:string,sessions:int,users:int}>|null
+     */
+    public function referralsFromGa4(int $siteId, string $from, string $to): ?array
+    {
+        $source = Traffic::$plugin->source();
+        if (!$source->isConfigured($siteId)) {
+            return null;
+        }
+        $hosts = array_map(fn($host) => preg_quote($host, null), array_keys(Referrals::HOSTS));
+        $rows = $source->report($siteId, ['sessions', 'activeUsers'], ['sessionSource'], $from, $to, [
+            ['dimension' => 'sessionSource', 'match' => 'regex', 'value' => '(.*\\.)?(' . implode('|', $hosts) . ')'],
+        ], ['field' => 'sessions', 'desc' => true], 50);
+        if ($rows === null) {
+            return null;
+        }
+        $services = [];
+        foreach ($rows as $row) {
+            $name = Referrals::byHost((string)$row['sessionSource']) ?? (string)$row['sessionSource'];
+            $services[$name] ??= ['agent' => $name, 'sessions' => 0, 'users' => 0];
+            $services[$name]['sessions'] += (int)$row['sessions'];
+            $services[$name]['users'] += (int)$row['activeUsers'];
+        }
+        usort($services, fn($a, $b) => $b['sessions'] <=> $a['sessions']);
+        return $services;
+    }
+
+    /**
      * Pages a bot read, for the drill-down on the «AI» page.
      */
     public function pagesOf(?int $siteId, string $from, string $to, string $agent): array

@@ -43,6 +43,8 @@ class AiController extends Controller
             'categories' => Bots::CATEGORIES,
             'watching' => $settings->aiWatch,
             'referrals' => $settings->aiReferrals,
+            'ga4Referrals' => $site ? Traffic::$plugin->watch->referralsFromGa4($site->id, $from, $to) : null,
+            'ga4Configured' => $site && Traffic::$plugin->source()->isConfigured($site->id),
         ]);
     }
 

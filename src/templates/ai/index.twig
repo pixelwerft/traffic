@@ -153,6 +153,25 @@
         <p class="light">{{ 'No visits from AI services in this period.'|t('traffic') }}</p>
       {% endif %}
       <p class="tr-note smalltext">{{ 'Counted from the Referer header and utm_source of requests that reach Craft. Pages answered from a cache are not counted.'|t('traffic') }}</p>
+
+      {% if ga4Referrals is not null %}
+        <h3 style="margin-top: 18px;">{{ 'According to Google Analytics'|t('traffic') }}</h3>
+        {% if ga4Referrals|length %}
+          <table class="data fullwidth">
+            <thead><tr><th>{{ 'Service'|t('traffic') }}</th><th class="tr-num">{{ 'Sessions'|t('traffic') }}</th><th class="tr-num">{{ 'Users'|t('traffic') }}</th></tr></thead>
+            <tbody>
+            {% for r in ga4Referrals %}
+              <tr><td>{{ r.agent }}</td><td class="tr-num">{{ r.sessions|number }}</td><td class="tr-num">{{ r.users|number }}</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="light">{{ 'No sessions from AI services in this period.'|t('traffic') }}</p>
+        {% endif %}
+        <p class="tr-note smalltext">{{ 'Includes cached pages, but only visitors for whom Google Analytics may run (consent).'|t('traffic') }}</p>
+      {% elseif ga4Configured %}
+        <p class="tr-note smalltext">{{ 'Google Analytics did not answer. Check the connection in the settings.'|t('traffic') }}</p>
+      {% endif %}
     </section>
 
     <section>

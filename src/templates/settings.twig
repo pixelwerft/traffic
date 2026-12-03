@@ -44,3 +44,60 @@
   name: 'aiControl', on: settings.aiControl,
   disabled: 'aiControl' in overridden, warning: s.warn(overridden, 'aiControl'),
 }) }}
+
+<hr>
+<h2>Google Analytics 4</h2>
+
+<p class="tr-note">{{ 'Reports come from the GA4 Data API with a service account: create it in Google Cloud, enable the «Google Analytics Data API», download its JSON key and add the service account’s email as «Viewer» to the GA4 property.'|t('traffic') }}</p>
+
+{{ forms.autosuggestField({
+  label: 'Service account key'|t('traffic'),
+  instructions: 'Path to the JSON key file (outside the web root), or an environment variable that holds the path or the JSON itself.'|t('traffic'),
+  name: 'ga4Credentials', value: settings.ga4Credentials,
+  suggestEnvVars: true, suggestAliases: true,
+  disabled: 'ga4Credentials' in overridden, warning: s.warn(overridden, 'ga4Credentials'),
+}) }}
+
+{% for site in sites %}
+  {{ forms.autosuggestField({
+    label: sites|length > 1 ? 'GA4 property ID for {site}'|t('traffic', { site: site.name|t('site') }) : 'GA4 property ID'|t('traffic'),
+    instructions: loop.first ? 'The number under Admin → Property details in GA4 (not the measurement ID G-…). May be an environment variable.'|t('traffic') : null,
+    name: 'ga4PropertyIds[' ~ site.handle ~ ']', value: settings.ga4PropertyIds[site.handle] ?? '',
+    suggestEnvVars: true,
+    disabled: 'ga4PropertyIds' in overridden,
+  }) }}
+{% endfor %}
+
+{{ forms.textField({
+  label: 'Cache duration'|t('traffic'),
+  instructions: 'Seconds a GA4 report is kept before it is asked again.'|t('traffic'),
+  name: 'cacheDuration', value: settings.cacheDuration, type: 'number', min: 0, size: 8,
+  disabled: 'cacheDuration' in overridden, warning: s.warn(overridden, 'cacheDuration'),
+}) }}
+
+<p>
+  <button type="button" class="btn" id="tr-diagnose">{{ 'Check the connection'|t('traffic') }}</button>
+  <span class="light smalltext">{{ 'Uses the saved settings. Also on the command line: php craft traffic/ga4/check'|t('traffic') }}</span>
+</p>
+<div id="tr-diagnose-result"></div>
+
+{% js %}
+document.getElementById('tr-diagnose').addEventListener('click', function() {
+  var out = document.getElementById('tr-diagnose-result');
+  out.textContent = '…';
+  Craft.sendActionRequest('POST', 'traffic/ga4/diagnose').then(function(response) {
+    out.innerHTML = '';
+    response.data.sites.forEach(function(site) {
+      var h = document.createElement('h3'); h.textContent = site.site; out.appendChild(h);
+      var ul = document.createElement('ul');
+      site.steps.forEach(function(step) {
+        var li = document.createElement('li');
+        li.textContent = (step.ok ? '✓ ' : '✗ ') + step.label + (step.message ? ': ' + step.message : '');
+        li.style.color = step.ok ? 'var(--green-600, #16a34a)' : 'var(--red-600, #dc2626)';
+        ul.appendChild(li);
+      });
+      out.appendChild(ul);
+    });
+  }).catch(function() { out.textContent = {{ 'The check failed. See the Craft log.'|t('traffic')|json_encode|raw }}; });
+});
+{% endjs %}
