@@ -16,6 +16,7 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ### Deferred to 1.x
 
+- [ ] Fourth category «SEO bots» (AhrefsBot, SemrushBot, MJ12bot, DotBot, BLEXBot, PetalBot, DataForSeoBot, rogerbot): same detection, counting, robots.txt and 403 as the AI bots
 - [ ] Legal text suggestions (on branch `feature/legal-texts`): merge when wanted, legal review of de, fr, it, en before release
 - [ ] Realtime widget: active users plus top pages, countries and devices of the last 30 minutes
 - [ ] Country drilldown (country → cities and regions)

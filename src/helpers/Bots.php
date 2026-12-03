@@ -29,6 +29,9 @@ final class Bots
         // training
         'GPTBot' => ['vendor' => 'OpenAI', 'category' => self::TRAINING],
         'ClaudeBot' => ['vendor' => 'Anthropic', 'category' => self::TRAINING],
+        // older names of Anthropic's crawler, still found in many robots.txt files
+        'anthropic-ai' => ['vendor' => 'Anthropic', 'category' => self::TRAINING],
+        'Claude-Web' => ['vendor' => 'Anthropic', 'category' => self::TRAINING],
         'CCBot' => ['vendor' => 'Common Crawl', 'category' => self::TRAINING],
         'Google-Extended' => ['vendor' => 'Google', 'category' => self::TRAINING, 'robotsOnly' => true],
         'Applebot-Extended' => ['vendor' => 'Apple', 'category' => self::TRAINING, 'robotsOnly' => true],
