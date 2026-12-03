@@ -1,0 +1,22 @@
+{# Site and date range. Expects `site` (null: all sites), `days`, `ranges` and `baseUrl`. #}
+{% set allSites = craft.app.sites.allSites %}
+<form class="tr-filters" method="get" action="{{ url(baseUrl) }}">
+  {% if allSites|length > 1 %}
+    <div class="select">
+      <select name="site" onchange="this.form.submit()" aria-label="{{ 'Site'|t('traffic') }}">
+        <option value="all">{{ 'All sites'|t('traffic') }}</option>
+        {% for s in allSites %}
+          <option value="{{ s.handle }}" {{ site and site.id == s.id ? 'selected' }}>{{ s.name|t('site') }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  {% endif %}
+  <div class="select">
+    <select name="days" onchange="this.form.submit()" aria-label="{{ 'Date range'|t('traffic') }}">
+      {% for r in ranges %}
+        <option value="{{ r }}" {{ r == days ? 'selected' }}>{{ 'Last {n} days'|t('traffic', { n: r }) }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <noscript><button class="btn">{{ 'Show'|t('traffic') }}</button></noscript>
+</form>

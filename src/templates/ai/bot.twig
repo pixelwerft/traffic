@@ -1,0 +1,32 @@
+{# The pages one AI bot read in the period, with the status code it got. #}
+{% extends '_layouts/cp' %}
+
+{% set title = bot %}
+{% set selectedSubnavItem = 'ai' %}
+{% set crumbs = [{ label: 'AI'|t('traffic'), url: url('traffic/ai', { site: site ? site.handle : 'all', days: days }) }] %}
+
+{% block content %}
+  {% include 'traffic/_includes/styles' %}
+  {% include 'traffic/_includes/filters' with { baseUrl: 'traffic/ai/bot/' ~ bot } %}
+
+  <p class="tr-note">
+    {{ info.vendor }} · {{ {training: 'Training'|t('traffic'), search: 'AI search'|t('traffic'), user: 'Live fetch'|t('traffic')}[info.category] }}
+    {% if rule %}
+      · {{ 'robots.txt:'|t('traffic') }} <strong>{{ rule.robots ? 'disallowed'|t('traffic') : 'allowed'|t('traffic') }}</strong>
+      · {{ '403:'|t('traffic') }} <strong>{{ rule.block ? 'on'|t('traffic') : 'off'|t('traffic') }}</strong>
+    {% endif %}
+  </p>
+
+  {% if pages|length %}
+    <table class="data fullwidth">
+      <thead><tr><th>{{ 'Page'|t('traffic') }}</th><th>{{ 'Status'|t('traffic') }}</th><th class="tr-num">{{ 'Requests'|t('traffic') }}</th></tr></thead>
+      <tbody>
+      {% for p in pages %}
+        <tr><td class="tr-path"><code>{{ p.path }}</code></td><td><code>{{ p.statusCode }}</code></td><td class="tr-num">{{ p.hits|number }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="light">{{ 'This bot has not come by in this period.'|t('traffic') }}</p>
+  {% endif %}
+{% endblock %}

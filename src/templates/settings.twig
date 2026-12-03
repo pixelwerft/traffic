@@ -1,0 +1,46 @@
+{# Plugin settings, rendered inside Craft's settings form (fields are namespaced under settings[...]). They live in the
+   project config; the AI rules and robots.txt are kept in the database and edited under «AI rules». #}
+{% import '_includes/forms' as forms %}
+{% include 'traffic/_includes/styles' %}
+
+{% macro warn(overridden, name) %}{{ name in overridden ? 'This setting is overridden in config/traffic.php.'|t('traffic') : null }}{% endmacro %}
+{% import _self as s %}
+
+<h2>{{ 'Control panel'|t('traffic') }}</h2>
+
+{{ forms.lightswitchField({
+  label: 'Show in the navigation'|t('traffic'),
+  instructions: 'Adds «Traffic» to the navigation for user groups with the permission «View traffic data» (Users → User groups). Off: the pages are reached from the dashboard widgets and from here.'|t('traffic'),
+  name: 'showInNav', on: settings.showInNav,
+  disabled: 'showInNav' in overridden, warning: s.warn(overridden, 'showInNav'),
+}) }}
+
+<p>
+  <a class="btn" href="{{ url('traffic/ai') }}">{{ 'AI'|t('traffic') }}</a>
+  <a class="btn" href="{{ url('traffic/rules') }}">{{ 'AI rules'|t('traffic') }}</a>
+  <a class="btn" href="{{ url('traffic/legal') }}">{{ 'Legal texts'|t('traffic') }}</a>
+</p>
+
+<hr>
+<h2>{{ 'AI'|t('traffic') }}</h2>
+
+{{ forms.lightswitchField({
+  label: 'Count AI bots'|t('traffic'),
+  instructions: 'Counts requests of AI crawlers, AI search bots and live fetches per day, bot, page and status code. No IP addresses, no cookies.'|t('traffic'),
+  name: 'aiWatch', on: settings.aiWatch,
+  disabled: 'aiWatch' in overridden, warning: s.warn(overridden, 'aiWatch'),
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'Count visits referred by AI services'|t('traffic'),
+  instructions: 'Counts visits whose Referer or utm_source points to ChatGPT, Perplexity, Claude, Gemini, Copilot and others, per day and landing page.'|t('traffic'),
+  name: 'aiReferrals', on: settings.aiReferrals,
+  disabled: 'aiReferrals' in overridden, warning: s.warn(overridden, 'aiReferrals'),
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'Apply the AI rules'|t('traffic'),
+  instructions: 'robots.txt and 403 as set under «AI rules». The rules themselves are all off until someone switches them on.'|t('traffic'),
+  name: 'aiControl', on: settings.aiControl,
+  disabled: 'aiControl' in overridden, warning: s.warn(overridden, 'aiControl'),
+}) }}

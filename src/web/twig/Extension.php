@@ -1,0 +1,25 @@
+<?php
+
+namespace pixelwerft\traffic\web\twig;
+
+use Craft;
+use pixelwerft\traffic\Traffic;
+use Twig\Extension\AbstractExtension;
+use Twig\TwigFunction;
+
+/**
+ * `{{ trafficAiRobots() }}`: the AI part of robots.txt, for sites that build robots.txt in their own template or with
+ * another plugin.
+ */
+class Extension extends AbstractExtension
+{
+    public function getFunctions(): array
+    {
+        return [
+            new TwigFunction('trafficAiRobots', function(?int $siteId = null): string {
+                $siteId ??= Craft::$app->getSites()->getCurrentSite()->id;
+                return Traffic::$plugin->rules->aiBlock($siteId);
+            }),
+        ];
+    }
+}

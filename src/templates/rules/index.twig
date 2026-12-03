@@ -1,0 +1,121 @@
+{# AI rules of one site: per category and per bot, robots.txt and 403. Saved in the database, so this page also
+   works on a live server where the project config is locked. #}
+{% extends '_layouts/cp' %}
+{% import '_includes/forms' as forms %}
+
+{% set title = 'AI rules'|t('traffic') %}
+{% set selectedSubnavItem = 'rules' %}
+{% set fullPageForm = true %}
+{% set catLabels = {
+  training: 'Training'|t('traffic'),
+  search: 'AI search'|t('traffic'),
+  user: 'Live fetch'|t('traffic'),
+} %}
+{% set catInfo = {
+  training: 'Collects pages to train AI models.'|t('traffic'),
+  search: 'Builds the index that AI answers are based on. Blocking it keeps the site out of those answers.'|t('traffic'),
+  user: 'Fetches a page right now because someone asked a chatbot about it.'|t('traffic'),
+} %}
+
+{% block actionButton %}
+  <button type="submit" class="btn submit">{{ 'Save'|t('app') }}</button>
+{% endblock %}
+
+{% block content %}
+  {% include 'traffic/_includes/styles' %}
+  {{ actionInput('traffic/rules/save') }}
+  {{ redirectInput('traffic/rules?site=' ~ site.handle) }}
+  {{ hiddenInput('siteId', site.id) }}
+
+  {% set allSites = craft.app.sites.allSites %}
+  {% if allSites|length > 1 %}
+    <div class="tr-filters">
+      <div class="select">
+        <select onchange="window.location = this.value" aria-label="{{ 'Site'|t('traffic') }}">
+          {% for s in allSites %}
+            <option value="{{ url('traffic/rules', { site: s.handle }) }}" {{ s.id == site.id ? 'selected' }}>{{ s.name|t('site') }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if not controlOn %}
+    <p class="tr-callout tr-warning">{{ 'The AI rules are switched off in the settings («Apply the AI rules»). You can prepare them here; they take effect once that setting is on.'|t('traffic') }}</p>
+  {% endif %}
+
+  <div class="tr-callout" role="note">
+    {{ 'Everything is off until you switch it on. «robots.txt» asks a bot to stay away; well-behaved bots follow it. «403» refuses the request in Craft. Both only work for requests that reach Craft and for bots that say who they are – the reliable block is the CDN or firewall in front of the site. Search engines (Google, Bing) are never affected.'|t('traffic') }}
+  </div>
+
+  <h2>{{ 'Per category'|t('traffic') }}</h2>
+  <table class="data fullwidth">
+    <thead><tr><th>{{ 'Category'|t('traffic') }}</th><th>{{ 'Disallow in robots.txt'|t('traffic') }}</th><th>{{ 'Block with 403'|t('traffic') }}</th></tr></thead>
+    <tbody>
+    {% for cat in categories %}
+      {% set key = 'category:' ~ cat %}
+      <tr>
+        <td><strong>{{ catLabels[cat] }}</strong><br><span class="light smalltext">{{ catInfo[cat] }}</span></td>
+        <td>{{ forms.lightswitch({ name: 'rules[' ~ key ~ '][robots]', on: rules[key].robots ?? false }) }}</td>
+        <td>{{ forms.lightswitch({ name: 'rules[' ~ key ~ '][block]', on: rules[key].block ?? false }) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 style="margin-top: 28px;">{{ 'Per bot'|t('traffic') }}</h2>
+  <p class="tr-note">{{ 'A bot follows its category unless you set it here.'|t('traffic') }}</p>
+  {% set triOptions = [
+    { value: '', label: 'As the category'|t('traffic') },
+    { value: 'on', label: 'Yes'|t('app') },
+    { value: 'off', label: 'No'|t('app') },
+  ] %}
+  <table class="data fullwidth">
+    <thead><tr><th>{{ 'Bot'|t('traffic') }}</th><th>{{ 'Category'|t('traffic') }}</th><th>{{ 'Disallow in robots.txt'|t('traffic') }}</th><th>{{ 'Block with 403'|t('traffic') }}</th></tr></thead>
+    <tbody>
+    {% for token, bot in bots %}
+      {% set key = 'bot:' ~ token %}
+      {% set own = rules[key] ?? { robots: null, block: null } %}
+      <tr>
+        <td><code>{{ token }}</code><br><span class="light smalltext">{{ bot.vendor }}{% if bot.robotsOnly ?? false %} · {{ 'only in robots.txt: refuses training, search stays'|t('traffic') }}{% endif %}</span></td>
+        <td><span class="tr-pill {{ bot.category }}">{{ catLabels[bot.category] }}</span></td>
+        <td>{{ forms.select({ name: 'rules[' ~ key ~ '][robots]', options: triOptions, value: own.robots is same as(true) ? 'on' : (own.robots is same as(false) ? 'off' : '') }) }}</td>
+        <td>{% if not (bot.robotsOnly ?? false) %}{{ forms.select({ name: 'rules[' ~ key ~ '][block]', options: triOptions, value: own.block is same as(true) ? 'on' : (own.block is same as(false) ? 'off' : '') }) }}{% else %}<span class="light">–</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 style="margin-top: 28px;">robots.txt</h2>
+  {% if staticFile %}
+    <p class="tr-callout tr-warning">{{ 'There is a static robots.txt in the web root ({file}). The web server answers with it and Craft never sees the request. Remove it to let the plugin serve robots.txt, or put {code} into the file by hand.'|t('traffic', { file: staticFile, code: 'the AI part below' }) }}</p>
+  {% endif %}
+
+  {{ forms.lightswitchField({
+    label: 'Serve robots.txt for this site'|t('traffic'),
+    instructions: 'The plugin answers {url} with the text below plus the AI rules. Leave it off if the site builds robots.txt itself (template or another plugin); add {fn} there instead.'|t('traffic', { url: robotsUrl, fn: '`{{ trafficAiRobots() }}`' }),
+    name: 'serveRobots',
+    on: robots.serveRobots,
+  }) }}
+
+  {{ forms.textareaField({
+    label: 'Base text'|t('traffic'),
+    instructions: 'Comes first: rules for all bots, sitemap, paths such as interfaces that no bot should fetch.'|t('traffic'),
+    name: 'robotsBase',
+    value: robots.robotsBase,
+    rows: 8,
+    class: 'code',
+  }) }}
+
+  {{ forms.textField({
+    label: 'Link to the imprint or terms'|t('traffic'),
+    instructions: 'Added as a comment above the AI rules, so the refusal is also documented where bots read it.'|t('traffic'),
+    name: 'imprintUrl',
+    value: robots.imprintUrl,
+    type: 'url',
+    placeholder: 'https://example.com/imprint',
+  }) }}
+
+  <h3>{{ 'Preview (saved state)'|t('traffic') }}</h3>
+  <pre class="code" style="background: var(--gray-050); padding: 12px; border-radius: 4px; white-space: pre-wrap;">{{ preview ?: '(empty)' }}</pre>
+{% endblock %}

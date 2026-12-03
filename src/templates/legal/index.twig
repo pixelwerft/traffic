@@ -1,0 +1,51 @@
+{# Suggested legal texts in four languages. The privacy paragraph follows the settings of the plugin. #}
+{% extends '_layouts/cp' %}
+{% import '_includes/forms' as forms %}
+
+{% set title = 'Legal texts'|t('traffic') %}
+{% set selectedSubnavItem = 'legal' %}
+
+{% block content %}
+  {% include 'traffic/_includes/styles' %}
+  <div class="tr-callout tr-warning" role="note">
+    <strong>{{ 'Suggestions, not legal advice.'|t('traffic') }}</strong>
+    {{ 'Adapt the texts to your site and have them checked before you publish them. The privacy paragraph describes what the plugin records with the current settings; update it when you change them.'|t('traffic') }}
+  </div>
+
+  <form method="get" action="{{ url('traffic/legal') }}" style="max-width: 50em;">
+    {{ forms.textField({ label: 'Organisation'|t('traffic'), name: 'organisation', value: params.organisation }) }}
+    {{ forms.textField({ label: 'Email address for requests'|t('traffic'), name: 'email', value: params.email, type: 'email' }) }}
+    {{ forms.textField({ label: 'Content that is protected in particular'|t('traffic'), instructions: 'In the language of the text, e.g. «directories, dates and announcements».'|t('traffic'), name: 'content', value: params.content }) }}
+    <button class="btn" type="submit">{{ 'Update texts'|t('traffic') }}</button>
+  </form>
+
+  <hr>
+
+  {% for language, t in texts %}
+    <section class="tr-legal" lang="{{ language }}" style="margin-bottom: 32px;">
+      <h2>{{ t.name }}</h2>
+      <div class="tr-grid">
+        {% for key, label in { imprint: 'Imprint'|t('traffic'), privacy: 'Privacy policy'|t('traffic') } %}
+          <div>
+            <h3>{{ label }}</h3>
+            <textarea id="tr-{{ language }}-{{ key }}" readonly>{{ t[key] }}</textarea>
+            <button type="button" class="btn small" data-copy="tr-{{ language }}-{{ key }}">{{ 'Copy'|t('traffic') }}</button>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+
+  <p class="tr-note smalltext">{{ 'In robots.txt, a comment with a link to the imprint can point to these terms (AI rules → robots.txt).'|t('traffic') }}</p>
+
+{% js %}
+document.querySelectorAll('[data-copy]').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var text = document.getElementById(btn.dataset.copy).value;
+    navigator.clipboard.writeText(text).then(function() {
+      Craft.cp.displayNotice({{ 'Copied.'|t('traffic')|json_encode|raw }});
+    });
+  });
+});
+{% endjs %}
+{% endblock %}

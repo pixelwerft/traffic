@@ -1,0 +1,97 @@
+# Traffic for Craft CMS
+
+[![Craft CMS](https://img.shields.io/badge/Craft%20CMS-%5E5.1-orange.svg)](https://craftcms.com/)
+[![PHP](https://img.shields.io/badge/PHP-%3E%3D8.2-777bb4.svg)](https://php.net/)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE.md)
+
+See how AI services use your site, and decide what they may do: which AI bots read which pages, how many visitors
+come from ChatGPT, Perplexity and others, robots.txt and 403 rules per bot and category, and suggested legal texts for
+the imprint and the privacy policy. Google Analytics 4 reports in the control panel follow (see the [roadmap](ROADMAP.md)).
+
+Free and open source (MIT).
+
+## AI watch
+
+- **AI bots** are recognised by their user agent, in three categories:
+  - **Training** – collects pages to train models (GPTBot, ClaudeBot, CCBot, Bytespider, Meta-ExternalAgent, …)
+  - **AI search** – builds the index AI answers are based on (OAI-SearchBot, Claude-SearchBot, PerplexityBot, …)
+  - **Live fetch** – fetches a page because someone asked a chatbot about it (ChatGPT-User, Claude-User, Perplexity-User, …)
+- **Visits referred by AI services** are recognised by the Referer header or `utm_source` (chatgpt.com, perplexity.ai,
+  claude.ai, gemini.google.com, copilot.microsoft.com and others).
+- Everything is stored as **daily counters** per site, bot, page and status code. No IP addresses, no cookies, no
+  personal data.
+- The **«AI» page** shows the requests per day and category, every bot with the pages it read, the most read pages, the
+  status codes bots get (e.g. 404s) and the visits from AI services with their landing pages.
+
+## AI rules
+
+Per site, per category and per bot – stored in the database, so they can be changed on a live server where the project
+config is locked:
+
+- **Disallow in robots.txt** – asks the bot to stay away. Includes `Google-Extended` and `Applebot-Extended`, which
+  refuse AI training without touching Google or Apple search.
+- **Block with 403** – refuses the request in Craft.
+- **«Disallowed, but still crawling»** – the AI page flags bots that keep coming although robots.txt disallows them.
+
+The plugin can serve `/robots.txt` for a site (a base text plus the AI rules, with an optional comment linking to the
+imprint). Sites that build robots.txt themselves add the AI part with `{{ trafficAiRobots() }}`. A static
+`web/robots.txt` wins over Craft; the rules page warns about it.
+
+Everything is off until someone switches it on. Search engines are never affected.
+
+### Limits
+
+- User agents can be faked. A bot that ignores robots.txt may also hide who it is.
+- AI browsers and agents that act in a normal browser look like human visitors.
+- Pages answered by a cache or CDN never reach Craft – they are neither counted nor blocked. The reliable place to
+  block is the CDN or firewall in front of the site.
+
+## Legal texts
+
+Suggestions in German, French, Italian and English, under «Legal texts»:
+
+- a clause for the imprint on automated access and AI training (search engines exempt, conditions for a permission)
+- a paragraph for the privacy policy that describes what the plugin records with the current settings
+
+They are suggestions, not legal advice: adapt them and have them checked before you publish them.
+
+## Permissions
+
+- **View traffic data** – the plugin's pages and widgets, and the item in the navigation
+- **Manage AI rules and robots.txt**
+
+The item in the navigation is off by default (setting «Show in the navigation»).
+
+## Requirements
+
+- Craft CMS 5.1 or later
+- PHP 8.2 or later
+- MySQL, MariaDB or PostgreSQL
+
+## Installation
+
+```bash
+composer require pixelwerft/traffic
+php craft plugin/install traffic
+```
+
+## Settings
+
+All settings can be set in `config/traffic.php`:
+
+```php
+return [
+    'showInNav' => false,
+    'aiWatch' => true,      // count AI bots
+    'aiReferrals' => true,  // count visits referred by AI services
+    'aiControl' => true,    // apply the AI rules (all rules are off by default)
+];
+```
+
+## Support
+
+Questions and issues: [GitHub issues](https://github.com/pixelwerft/traffic/issues) or ahoi@pixelwerft.ch.
+
+---
+
+Made by [pixelwerft](https://pixelwerft.ch).

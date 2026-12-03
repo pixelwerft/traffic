@@ -1,0 +1,33 @@
+{# Shared styles of the plugin's pages. Craft collects css blocks into the page head. #}
+{% css %}
+.tr-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 20px; }
+.tr-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.tr-card { background: var(--gray-050); border-radius: var(--large-border-radius); padding: 14px 16px; }
+.tr-card .tr-figure { font-size: 26px; font-weight: 600; line-height: 1.2; }
+.tr-card .tr-label { color: var(--gray-550); font-size: 12px; }
+.tr-card.tr-alert { background: var(--red-050); }
+.tr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px; }
+.tr-bar { position: relative; height: 6px; background: var(--gray-100); border-radius: 3px; min-width: 60px; }
+.tr-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--blue-500); }
+.tr-bar.training span { background: #7c3aed; }
+.tr-bar.search span { background: #14b8a6; }
+.tr-bar.user span { background: #f59e0b; }
+.tr-bar.referral span { background: #22c55e; }
+.tr-days { display: flex; align-items: flex-end; gap: 2px; height: 120px; margin: 8px 0 4px; }
+.tr-days .tr-day { flex: 1; display: flex; flex-direction: column-reverse; min-width: 2px; height: 100%; }
+.tr-days .tr-day i { display: block; }
+.tr-days i.training { background: #7c3aed; }
+.tr-days i.search { background: #14b8a6; }
+.tr-days i.user { background: #f59e0b; }
+.tr-legend { display: flex; gap: 14px; font-size: 12px; color: var(--gray-550); }
+.tr-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.tr-pill { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 11px; background: var(--gray-100); }
+.tr-pill.training { background: #ede9fe; } .tr-pill.search { background: #ccfbf1; } .tr-pill.user { background: #fef3c7; }
+.tr-pill.alert { background: var(--red-100, #fee2e2); color: var(--red-700, #b91c1c); }
+.tr-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tr-path { word-break: break-all; }
+.tr-note { color: var(--gray-550); max-width: 60em; }
+.tr-callout { border-left: 3px solid var(--blue-500); background: var(--blue-050); padding: 10px 14px; margin-bottom: 20px; max-width: 70em; }
+.tr-callout.tr-warning { border-color: var(--red-500); background: var(--red-050); }
+.tr-legal textarea { width: 100%; min-height: 220px; font-family: inherit; }
+{% endcss %}

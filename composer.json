@@ -1,0 +1,61 @@
+{
+  "name": "pixelwerft/traffic",
+  "description": "Google Analytics 4 in the Craft control panel, plus watching and controlling how AI services access your site: crawlers, AI search, live fetches and visitors referred by AI answers.",
+  "type": "craft-plugin",
+  "license": "MIT",
+  "keywords": [
+    "craft",
+    "cms",
+    "craftcms",
+    "craft-plugin",
+    "analytics",
+    "google-analytics",
+    "ga4",
+    "ai",
+    "crawler",
+    "bots",
+    "robots-txt",
+    "llm"
+  ],
+  "support": {
+    "email": "ahoi@pixelwerft.ch",
+    "issues": "https://github.com/pixelwerft/traffic/issues",
+    "source": "https://github.com/pixelwerft/traffic",
+    "docs": "https://github.com/pixelwerft/traffic/blob/main/README.md"
+  },
+  "authors": [
+    {
+      "name": "pixelwerft",
+      "homepage": "https://pixelwerft.ch"
+    }
+  ],
+  "require": {
+    "php": ">=8.2",
+    "ext-openssl": "*",
+    "craftcms/cms": "^5.1.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "pixelwerft\\traffic\\": "src/"
+    }
+  },
+  "extra": {
+    "handle": "traffic",
+    "name": "Traffic",
+    "developer": "pixelwerft",
+    "developerUrl": "https://pixelwerft.ch",
+    "documentationUrl": "https://github.com/pixelwerft/traffic/blob/main/README.md",
+    "changelogUrl": "https://raw.githubusercontent.com/pixelwerft/traffic/main/CHANGELOG.md",
+    "class": "pixelwerft\\traffic\\Traffic"
+  },
+  "config": {
+    "sort-packages": true,
+    "platform": {
+      "php": "8.2"
+    },
+    "allow-plugins": {
+      "yiisoft/yii2-composer": true,
+      "craftcms/plugin-installer": true
+    }
+  }
+}
