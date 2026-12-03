@@ -1,0 +1,85 @@
+# Plugin Store listing
+
+What goes into the form in the Craft Console (*Plugin Store → Plugins → Add a plugin*). The Console reads most of it
+from `composer.json`; descriptions and URLs are not synced again afterwards, so change them in the Console too.
+
+| Field | Value |
+| --- | --- |
+| Repository | `https://github.com/pixelwerft/traffic` |
+| Name | Traffic |
+| Package name | `pixelwerft/traffic` |
+| Handle | `traffic` |
+| License | Craft License (commercial plugins cannot use MIT) |
+| Editions | Lite (free), Pro (USD 10, renewal USD 5 per year) |
+| Documentation URL | `https://github.com/pixelwerft/traffic/blob/main/README.md` |
+| Changelog | `CHANGELOG.md` |
+| Icon | `src/icon.svg` |
+| Screenshots | `docs/screenshots/…` (to do: AI page, AI rules, sidebar block, dashboard widgets) |
+| Keywords | analytics, google analytics, ga4, ai, ai crawler, bots, robots.txt, chatgpt, llm, seo |
+| Categories | pick what fits best in the form, e.g. analytics, SEO, security |
+
+## Editions
+
+| | Lite | Pro |
+| --- | --- | --- |
+| Price | Free | USD 10, then USD 5 per year for updates |
+| **AI watch** – AI bots by category, visits from AI services, «AI» page, AI figures per page | ✓ | ✓ |
+| **Google Analytics 4** – dashboard widgets (overview, report, ranking) | ✓ | ✓ |
+| **Page performance** in the sidebar of the edit screen | ✓ | ✓ |
+| Colour schemes, navigation item on demand, permissions | ✓ | ✓ |
+| **Sites** | primary site | all sites (multi-site analytics) |
+| **AI control** – disallow per bot and category in robots.txt, 403, robots.txt served by the plugin | – | ✓ |
+| Flag for bots that ignore robots.txt | – | ✓ |
+
+Lite counts AI requests on every site from the start, so the figures of the other sites are already there after an
+upgrade to Pro.
+
+## Short description
+
+See which AI bots read your site and what visitors AI answers send you – next to your Google Analytics 4 figures.
+
+## Long description
+
+Traffic puts Google Analytics 4 into the Craft control panel and shows how AI services use your site: which AI bots
+read which pages, and how many visitors come from ChatGPT, Perplexity, Claude, Gemini and Copilot. Pro lets you decide
+what AI bots may do – per bot and per category, in robots.txt and with a 403.
+
+### Lite (free)
+
+- **AI watch** – AI bots recognised in three categories: training (GPTBot, ClaudeBot, CCBot, Bytespider, …), AI search
+  (OAI-SearchBot, Claude-SearchBot, PerplexityBot, …) and live fetches for a user's question (ChatGPT-User,
+  Claude-User, Perplexity-User, …). Counted per day, page and status code – no IP addresses, no cookies.
+- **Visits from AI services** – from the Referer header and `utm_source`, and as Google Analytics sees them.
+- **«AI» page** – requests per day and category, every bot with the pages it read, the most read pages, status codes.
+- **Google Analytics 4** – dashboard widgets: overview with the period before, a report as counter, line, bars or pie,
+  and 17 ranked lists (top pages, sources, search engines, countries, devices, downloads, key events, …).
+- **Page performance in the edit screen** – views, users, engagement, trend and top sources of the page, plus the AI
+  bots that read it. For entries, categories and every element with a URL.
+
+### Pro
+
+- **AI control** – disallow AI bots in robots.txt and block them with a 403, per bot and per category, per site.
+  Refuse AI training without leaving Google or Apple search (`Google-Extended`, `Applebot-Extended`). Rules are kept in
+  the database, so they can be changed on a live server.
+- **robots.txt** served by the plugin, or the AI part in your own template with `{{ trafficAiRobots() }}`.
+- **Bots that ignore robots.txt** are flagged.
+- **Multi-site** – analytics and AI figures for every site of the installation.
+
+### Honest limits
+
+User agents can be faked; AI browsers look like normal visitors; pages answered by a cache or CDN never reach Craft.
+The reliable place to block is the CDN or firewall in front of the site – Traffic covers the requests that reach Craft.
+
+### Requirements
+
+Craft CMS 5.1 or later, PHP 8.2 or later, MySQL, MariaDB or PostgreSQL. A Google Cloud service account for the GA4
+reports.
+
+## Before the plugin shows up in the store
+
+1. Ask Pixel & Tonic before adding editions (their docs ask plugin developers to get in touch first).
+2. Switch the licence to the Craft License (`LICENSE.md`, `composer.json`, README badge).
+3. Build the editions in the code (see TODO.md).
+4. Push the code to the GitHub repository (the Console cannot load an empty repository).
+5. Add the plugin in the Console, set the edition prices and submit it for approval.
+6. Tag the release (`v1.0.0`) and push the tag; the heading in `CHANGELOG.md` must be `## 1.0.0 - YYYY-MM-DD`.

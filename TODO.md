@@ -6,6 +6,9 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ### Before 1.0.0
 
+- [ ] Editions Lite (free) and Pro (USD 10, renewal USD 5): `editions()` in the plugin class, Pro checks for AI control (rules page, robots.txt route, 403, `trafficAiRobots()`, «ignores robots.txt» flag) and for sites other than the primary one; upgrade hints in Lite. Ask Pixel & Tonic first. Listing: `docs/store-listing.md`
+- [ ] Licence: MIT → Craft License (`LICENSE.md`, `composer.json`, README badge and text)
+- [ ] Screenshots for the store: AI page, AI rules, sidebar block, dashboard widgets
 - [ ] Verify the current user agents with each provider before building the bot list
 - [ ] Check which GA4 Data API dimensions exist for downloads, screen resolutions and exit pages
 - [ ] Match GA4 page paths to element URLs (language prefixes, trailing slashes)
