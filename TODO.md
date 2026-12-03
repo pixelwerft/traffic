@@ -6,7 +6,7 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ### Before 1.0.0
 
-- [ ] Editions Standard (free) and Pro (USD 9.90 once, no yearly fee): `editions()` in the plugin class, Pro checks for AI control (rules page, robots.txt route, 403, `trafficAiRobots()`, «ignores robots.txt» flag) and for sites other than the primary one; upgrade hints in Standard. Edition handles `standard` and `pro` (`standard` is what Craft already stores for plugins without editions, so existing installs stay on it). Ask Pixel & Tonic first (editions, USD 9.90, renewal USD 0); submit as commercial from the start. Listing: `docs/store-listing.md`
+- [ ] Editions Standard (free) and Pro (USD 15 once, no yearly fee): `editions()` in the plugin class, Pro checks for AI control (rules page, robots.txt route, 403, `trafficAiRobots()`, «ignores robots.txt» flag) and for sites other than the primary one; upgrade hints in Standard. Edition handles `standard` and `pro` (`standard` is what Craft already stores for plugins without editions, so existing installs stay on it). Ask Pixel & Tonic first (editions, renewal USD 0); submit as commercial from the start. Listing: `docs/store-listing.md`
 - [ ] Licence: MIT → Craft License (`LICENSE.md`, `composer.json`, README badge and text)
 - [ ] Screenshots for the store: AI page, AI rules, sidebar block, dashboard widgets
 - [ ] Verify the current user agents with each provider before building the bot list

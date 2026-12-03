@@ -10,7 +10,7 @@ from `composer.json`; descriptions and URLs are not synced again afterwards, so 
 | Package name | `pixelwerft/traffic` |
 | Handle | `traffic` |
 | License | Craft License (commercial plugins cannot use MIT) |
-| Editions | Standard (free), Pro (USD 9.90 once, renewal USD 0 – to be confirmed by Pixel & Tonic) |
+| Editions | Standard (free), Pro (USD 15 once, renewal USD 0 – to be confirmed by Pixel & Tonic) |
 | Documentation URL | `https://github.com/pixelwerft/traffic/blob/main/README.md` |
 | Changelog | `CHANGELOG.md` |
 | Icon | `src/icon.svg` |
@@ -22,7 +22,7 @@ from `composer.json`; descriptions and URLs are not synced again afterwards, so 
 
 | | Standard | Pro |
 | --- | --- | --- |
-| Price | Free | USD 9.90 once, no yearly fee |
+| Price | Free | USD 15 once, no yearly fee |
 | **AI watch** – AI bots by category, visits from AI services, «AI» page, AI figures per page | ✓ | ✓ |
 | **Google Analytics 4** – dashboard widgets (overview, report, ranking) | ✓ | ✓ |
 | **Page performance** in the sidebar of the edit screen | ✓ | ✓ |
@@ -78,7 +78,7 @@ reports.
 ## Before the plugin shows up in the store
 
 1. Ask Pixel & Tonic before adding editions (their docs ask plugin developers to get in touch first), and confirm in
-   the same message: a price with cents (USD 9.90) and a renewal price of USD 0 (updates without a yearly fee). Their
+   the same message: a renewal price of USD 0 (updates without a yearly fee). Their
    docs suggest 20–50 % of the price and say nothing about 0.
    Submit the plugin as commercial from the start: a plugin submitted as free cannot become commercial later.
 2. Switch the licence to the Craft License (`LICENSE.md`, `composer.json`, README badge).
