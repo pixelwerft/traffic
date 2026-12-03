@@ -10,7 +10,7 @@ from `composer.json`; descriptions and URLs are not synced again afterwards, so 
 | Package name | `pixelwerft/traffic` |
 | Handle | `traffic` |
 | License | Craft License (commercial plugins cannot use MIT) |
-| Editions | Lite (free), Pro (USD 10, renewal USD 5 per year) |
+| Editions | Standard (free), Pro (USD 10, renewal USD 5 per year) |
 | Documentation URL | `https://github.com/pixelwerft/traffic/blob/main/README.md` |
 | Changelog | `CHANGELOG.md` |
 | Icon | `src/icon.svg` |
@@ -20,7 +20,7 @@ from `composer.json`; descriptions and URLs are not synced again afterwards, so 
 
 ## Editions
 
-| | Lite | Pro |
+| | Standard | Pro |
 | --- | --- | --- |
 | Price | Free | USD 10, then USD 5 per year for updates |
 | **AI watch** – AI bots by category, visits from AI services, «AI» page, AI figures per page | ✓ | ✓ |
@@ -31,7 +31,7 @@ from `composer.json`; descriptions and URLs are not synced again afterwards, so 
 | **AI control** – disallow per bot and category in robots.txt, 403, robots.txt served by the plugin | – | ✓ |
 | Flag for bots that ignore robots.txt | – | ✓ |
 
-Lite counts AI requests on every site from the start, so the figures of the other sites are already there after an
+Standard counts AI requests on every site from the start, so the figures of the other sites are already there after an
 upgrade to Pro.
 
 ## Short description
@@ -44,7 +44,7 @@ Traffic puts Google Analytics 4 into the Craft control panel and shows how AI se
 read which pages, and how many visitors come from ChatGPT, Perplexity, Claude, Gemini and Copilot. Pro lets you decide
 what AI bots may do – per bot and per category, in robots.txt and with a 403.
 
-### Lite (free)
+### Standard (free)
 
 - **AI watch** – AI bots recognised in three categories: training (GPTBot, ClaudeBot, CCBot, Bytespider, …), AI search
   (OAI-SearchBot, Claude-SearchBot, PerplexityBot, …) and live fetches for a user's question (ChatGPT-User,
