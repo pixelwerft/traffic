@@ -1,0 +1,47 @@
+{# Content of the «Traffic» block in the sidebar of an edit screen: GA4 figures of the page and the AI figures. #}
+{% macro change(now, before) %}
+  {% if before > 0 %}
+    {% set pct = ((now - before) / before * 100)|round %}
+    <span class="tr-change {{ pct >= 0 ? 'up' : 'down' }}">{{ pct >= 0 ? '+' }}{{ pct }} %</span>
+  {% endif %}
+{% endmacro %}
+{% import _self as m %}
+
+<p class="tr-side-range">{{ 'Last {n} days'|t('traffic', { n: days }) }}</p>
+
+{% if ga4 %}
+  <div class="tr-side-figures">
+    <div><strong>{{ ga4.views|number }}</strong> {{ m.change(ga4.views, ga4.viewsBefore) }}<span>{{ 'Views'|t('traffic') }}</span></div>
+    <div><strong>{{ ga4.users|number }}</strong> {{ m.change(ga4.users, ga4.usersBefore) }}<span>{{ 'Users'|t('traffic') }}</span></div>
+    <div><strong>{{ ga4.engagement // 60 }}:{{ '%02d'|format(ga4.engagement % 60) }}</strong><span>{{ 'Engagement per user'|t('traffic') }}</span></div>
+  </div>
+  {% set max = max(ga4.days|merge([1])) %}
+  <div class="tr-side-spark" role="img" aria-label="{{ 'Views per day'|t('traffic') }}">
+    {% for date, v in ga4.days %}<i title="{{ date|date('short') }}: {{ v|number }}" style="height: {{ (v / max * 100)|round(1) }}%"></i>{% endfor %}
+  </div>
+  {% if ga4.sources|length %}
+    <p class="tr-side-head">{{ 'Top sources'|t('traffic') }}</p>
+    <ul class="tr-side-list">
+      {% for s in ga4.sources %}<li><span>{{ s.sessionSource == '(direct)' ? 'Direct'|t('traffic') : s.sessionSource }}</span><span>{{ s.screenPageViews|number }}</span></li>{% endfor %}
+    </ul>
+  {% endif %}
+{% elseif ga4Configured %}
+  <p class="light">{{ 'Google Analytics did not answer.'|t('traffic') }}</p>
+{% else %}
+  <p class="light">{{ 'Google Analytics is not set up for this site.'|t('traffic') }}</p>
+{% endif %}
+
+<p class="tr-side-head">{{ 'AI'|t('traffic') }}</p>
+{% if ai.total or ai.referralTotal %}
+  <ul class="tr-side-list">
+    {% for b in ai.byBot|slice(0, 6) %}
+      <li><span>{{ b.agent }}{% if b.blocked %} <span class="tr-pill alert">403</span>{% endif %}</span><span>{{ b.hits|number }}</span></li>
+    {% endfor %}
+    {% for r in ai.referrals %}
+      <li><span>{{ 'Visits from {service}'|t('traffic', { service: r.agent }) }}</span><span>{{ r.hits|number }}</span></li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="light">{{ 'No AI bot read this page in this period, and no visits came from AI services.'|t('traffic') }}</p>
+{% endif %}
+<p><a href="{{ url(aiUrl, { site: element.site.handle }) }}">{{ 'All AI figures'|t('traffic') }} →</a></p>

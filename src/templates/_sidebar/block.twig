@@ -1,0 +1,38 @@
+{# The «Traffic» block in the sidebar of an edit screen. Its content is loaded afterwards (traffic/page/stats). #}
+{% set id = 'tr-side-' ~ random() %}
+<fieldset class="tr-side">
+  <legend class="h6">{{ 'Traffic'|t('traffic') }}</legend>
+  <div class="meta" id="{{ id }}" data-element-id="{{ element.id }}" data-site-id="{{ element.siteId }}">
+    <p class="light">{{ 'Loading…'|t('traffic') }}</p>
+  </div>
+</fieldset>
+
+{% css %}
+.tr-side .meta { padding: 12px 14px; }
+.tr-side-range { color: var(--gray-550); font-size: 12px; margin: 0 0 8px; }
+.tr-side-figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.tr-side-figures strong { display: block; font-size: 17px; }
+.tr-side-figures span { display: block; font-size: 11px; color: var(--gray-550); }
+.tr-side-figures .tr-change { display: inline; font-size: 11px; }
+.tr-change.up { color: var(--green-600, #16a34a); } .tr-change.down { color: var(--red-600, #dc2626); }
+.tr-side-spark { display: flex; align-items: flex-end; gap: 1px; height: 36px; margin: 6px 0 10px; }
+.tr-side-spark i { flex: 1; background: var(--blue-500); min-height: 1px; border-radius: 1px 1px 0 0; }
+.tr-side-head { font-weight: 600; font-size: 12px; margin: 10px 0 4px; }
+.tr-side-list { margin: 0; padding: 0; list-style: none; font-size: 12px; }
+.tr-side-list li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--gray-100); }
+.tr-side .tr-pill { display: inline-block; padding: 0 5px; border-radius: 8px; font-size: 10px; background: #fee2e2; color: #b91c1c; }
+{% endcss %}
+
+{% js %}
+(function() {
+  var el = document.getElementById({{ id|json_encode|raw }});
+  if (!el) { return; }
+  Craft.sendActionRequest('GET', 'traffic/page/stats', {
+    params: { elementId: el.dataset.elementId, siteId: el.dataset.siteId }
+  }).then(function(response) {
+    el.innerHTML = response.data.html;
+  }).catch(function() {
+    el.innerHTML = '<p class="light">' + {{ 'The figures could not be loaded.'|t('traffic')|json_encode|raw }} + '</p>';
+  });
+})();
+{% endjs %}

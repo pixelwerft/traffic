@@ -15,6 +15,29 @@
   disabled: 'showInNav' in overridden, warning: s.warn(overridden, 'showInNav'),
 }) }}
 
+{% set sourceOptions = [] %}
+{% for section in craft.app.entries.allSections %}
+  {% if section.getSiteSettings()|filter(ss => ss.hasUrls)|length %}
+    {% set sourceOptions = sourceOptions|merge([{ value: 'section:' ~ section.uid, label: section.name|t('site') }]) %}
+  {% endif %}
+{% endfor %}
+{% for group in craft.app.categories.allGroups %}
+  {% if group.getSiteSettings()|filter(ss => ss.hasUrls)|length %}
+    {% set sourceOptions = sourceOptions|merge([{ value: 'group:' ~ group.uid, label: group.name|t('site') ~ ' (' ~ 'Categories'|t('app') ~ ')' }]) %}
+  {% endif %}
+{% endfor %}
+
+{{ forms.checkboxSelectField({
+  label: 'Block in the sidebar'|t('traffic'),
+  instructions: 'Where the edit screen shows the «Traffic» block with the figures of the page. Only for published elements with a URL, and only for users with the permission «View traffic data».'|t('traffic'),
+  name: 'sidebarSources',
+  options: sourceOptions,
+  values: '*' in settings.sidebarSources ? '*' : settings.sidebarSources,
+  showAllOption: true,
+  allLabel: 'Everywhere (also other element types with a URL)'|t('traffic'),
+  disabled: 'sidebarSources' in overridden, warning: s.warn(overridden, 'sidebarSources'),
+}) }}
+
 <p>
   <a class="btn" href="{{ url('traffic/ai') }}">{{ 'AI'|t('traffic') }}</a>
   <a class="btn" href="{{ url('traffic/rules') }}">{{ 'AI rules'|t('traffic') }}</a>

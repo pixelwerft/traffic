@@ -3,7 +3,12 @@
 namespace pixelwerft\traffic;
 
 use Craft;
+use craft\base\Element;
+use craft\base\ElementInterface;
 use craft\base\Model;
+use craft\elements\Category;
+use craft\elements\Entry;
+use craft\events\DefineHtmlEvent;
 use craft\base\Plugin;
 use craft\events\RegisterCpNavItemsEvent;
 use craft\events\RegisterUrlRulesEvent;
@@ -63,6 +68,7 @@ class Traffic extends Plugin
         $this->registerNavItem();
         $this->registerCpRoutes();
         $this->registerSiteRoutes();
+        $this->registerSidebar();
         Craft::$app->getView()->registerTwigExtension(new Extension());
 
         if (Craft::$app instanceof WebApplication) {
@@ -197,5 +203,45 @@ class Traffic extends Plugin
                 $event->rules['robots.txt'] = 'traffic/robots/index';
             }
         });
+    }
+
+    /**
+     * The «Traffic» block in the sidebar of the edit screen of every element with a public URL (entries, categories,
+     * others), where the setting «Sidebar block» allows it.
+     */
+    private function registerSidebar(): void
+    {
+        Event::on(Element::class, Element::EVENT_DEFINE_SIDEBAR_HTML, function(DefineHtmlEvent $event) {
+            /** @var ElementInterface $element */
+            $element = $event->sender;
+            if (!Craft::$app->getRequest()->getIsCpRequest() || !Craft::$app->getUser()->checkPermission(self::PERMISSION_VIEW)) {
+                return;
+            }
+            // a draft or revision shows the figures of the published page
+            $page = $element->getIsDerivative() ? $element->getCanonical(true) : $element;
+            if (!$page->id || !$page->getUrl() || !in_array($page->getStatus(), [Element::STATUS_ENABLED, Entry::STATUS_LIVE], true)) {
+                return;
+            }
+            if (!$this->sidebarShows($page)) {
+                return;
+            }
+            $event->html .= Craft::$app->getView()->renderTemplate('traffic/_sidebar/block', ['element' => $page]);
+        });
+    }
+
+    private function sidebarShows(ElementInterface $element): bool
+    {
+        $sources = $this->getSettings()->sidebarSources;
+        if (in_array('*', $sources, true)) {
+            return true;
+        }
+        if ($element instanceof Entry) {
+            $section = $element->getSection();
+            return $section && in_array('section:' . $section->uid, $sources, true);
+        }
+        if ($element instanceof Category) {
+            return in_array('group:' . $element->getGroup()->uid, $sources, true);
+        }
+        return false;
     }
 }

@@ -53,12 +53,25 @@ class Settings extends Model
      */
     public array $sidebarSources = ['*'];
 
+    /**
+     * The «everywhere» checkbox posts `*` as a string, nothing ticked posts an empty string.
+     */
+    public function setAttributes($values, $safeOnly = true): void
+    {
+        if (is_array($values) && array_key_exists('sidebarSources', $values)) {
+            $v = $values['sidebarSources'];
+            $values['sidebarSources'] = $v === '*' ? ['*'] : array_values(array_filter((array)$v));
+        }
+        parent::setAttributes($values, $safeOnly);
+    }
+
     protected function defineRules(): array
     {
         return [
             [['showInNav', 'aiWatch', 'aiReferrals', 'aiControl'], 'boolean'],
             [['cacheDuration'], 'integer', 'min' => 0],
             [['ga4Credentials'], 'string'],
+            [['ga4PropertyIds', 'sidebarSources'], 'safe'],
         ];
     }
 }
