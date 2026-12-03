@@ -10,7 +10,7 @@ from `composer.json`; descriptions and URLs are not synced again afterwards, so 
 | Package name | `pixelwerft/traffic` |
 | Handle | `traffic` |
 | License | Craft License (commercial plugins cannot use MIT) |
-| Editions | Standard (free), Pro (USD 15 once, renewal USD 0 – to be confirmed by Pixel & Tonic) |
+| Editions | Standard (free), Pro (USD 19 once, renewal USD 0 – to be confirmed by Pixel & Tonic) |
 | Documentation URL | `https://github.com/pixelwerft/traffic/blob/main/README.md` |
 | Changelog | `CHANGELOG.md` |
 | Icon | `src/icon.svg` |
@@ -22,7 +22,7 @@ from `composer.json`; descriptions and URLs are not synced again afterwards, so 
 
 | | Standard | Pro |
 | --- | --- | --- |
-| Price | Free | USD 15 once, no yearly fee |
+| Price | Free | USD 19 once, no yearly fee |
 | **AI watch** – AI bots by category, visits from AI services, «AI» page, AI figures per page | ✓ | ✓ |
 | **Google Analytics 4** – dashboard widgets (overview, report, ranking) | ✓ | ✓ |
 | **Page performance** in the sidebar of the edit screen | ✓ | ✓ |
