@@ -40,7 +40,7 @@ Free Craft 5 plugin: Google Analytics 4 reports in the control panel, plus watch
 
 ### AI watch
 
-- Server-side detection by user agent: a maintained list of about 25 bots in three categories (training, AI search, live fetch for a user's question)
+- Server-side detection by user agent: a maintained list of about 30 bots in three categories (training, AI search, live fetch for a user's question)
 - Visits referred by AI services, from the Referer header and `utm_source` (chatgpt.com, perplexity.ai, claude.ai, gemini.google.com, copilot.microsoft.com)
 - The same referrals from GA4 sources
 - Daily counters per site, bot, path and status code; no IP addresses, no cookies
