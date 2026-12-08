@@ -6,8 +6,8 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ### Before 1.0.0
 
-- [ ] Editions Standard (free) and Pro (USD 19, renewal USD 5 per year): `editions()` in the plugin class, Pro checks for AI control (rules page, robots.txt route, 403, `trafficAiRobots()`, «ignores robots.txt» flag) and for sites other than the primary one; upgrade hints in Standard. Edition handles `standard` and `pro` (`standard` is what Craft already stores for plugins without editions, so existing installs stay on it). Ask Pixel & Tonic first (editions); submit as commercial from the start. Listing: `docs/store-listing.md`
-- [ ] Licence: MIT → Craft License (`LICENSE.md`, `composer.json`, README badge and text)
+- [ ] Editions Standard (free) and Pro (USD 19, renewal USD 5 per year): `editions()` in the plugin class, Pro checks for AI control (rules page, robots.txt route, 403, `trafficAiRobots()`, «ignores robots.txt» flag) and for sites other than the primary one; upgrade hints in Standard. Edition handles `standard` and `pro` (`standard` is what Craft already stores for plugins without editions, so existing installs stay on it). Ask Pixel & Tonic first (editions). A free plugin may get a commercial edition later, as long as the free edition keeps its crucial features; still submit with both editions. Switching editions must never lose data (rules stay in the database, Standard only stops applying them). Listing: `docs/store-listing.md`
+- [ ] Licence: MIT → Craft License (`LICENSE.md` with «pixelwerft GmbH», `"license": "proprietary"` in `composer.json`, README badge and text)
 - [ ] Screenshots for the store: AI page, AI rules, sidebar block, dashboard widgets
 - [ ] Verify the current user agents with each provider before building the bot list
 - [ ] Check which GA4 Data API dimensions exist for downloads, screen resolutions and exit pages

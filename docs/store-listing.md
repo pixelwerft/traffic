@@ -9,7 +9,7 @@ from `composer.json`; descriptions and URLs are not synced again afterwards, so 
 | Name | Traffic |
 | Package name | `pixelwerft/traffic` |
 | Handle | `traffic` |
-| License | Craft License (commercial plugins cannot use MIT) |
+| License | Craft License (`"license": "proprietary"` in `composer.json`; recommended for commercial plugins) |
 | Editions | Standard (free), Pro (USD 19, renewal USD 5 per year) |
 | Documentation URL | `https://github.com/pixelwerft/traffic/blob/main/README.md` |
 | Changelog | `CHANGELOG.md` |
@@ -78,8 +78,10 @@ reports.
 ## Before the plugin shows up in the store
 
 1. Ask Pixel & Tonic before adding editions (their docs ask plugin developers to get in touch first).
-   Submit the plugin as commercial from the start: a plugin submitted as free cannot become commercial later.
-2. Switch the licence to the Craft License (`LICENSE.md`, `composer.json`, README badge).
+   A plugin submitted as free cannot become commercial later, but it may get a commercial edition as long as the free
+   edition keeps its crucial features. Submitting with both editions from the start is still the clearer way.
+2. Switch the licence to the Craft License: its text in `LICENSE.md` with «pixelwerft GmbH» as the name,
+   `"license": "proprietary"` in `composer.json`, README badge and text.
 3. Build the editions in the code (see TODO.md).
 4. Push the code to the GitHub repository (the Console cannot load an empty repository).
 5. Add the plugin in the Console, set the edition prices and submit it for approval.
