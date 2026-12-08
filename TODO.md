@@ -12,7 +12,6 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 - [ ] Test GA4 with a real property: overview, report, ranking presets (downloads: `fileName`, key events), sidebar block, AI referrals from GA4
 - [ ] Browser and OS logos: left out for now (trademarks of their owners). Decide whether to add neutral icons
 - [ ] Decide the release channel: Plugin Store at 1.0.0 or private first
-- [ ] Test in throwaway DDEV installs (MySQL, MariaDB, PostgreSQL)
 
 ### Deferred to 1.x
 
@@ -38,6 +37,7 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 - [x] Screenshots for the store with made-up data: `docs/screenshots/` (dashboard, AI page, bot, AI rules, sidebar block)
 - [x] Bot list checked against the providers' own documentation (December 2026): categories corrected, Mistral, Meta, Amazon and Google agents added, undocumented tokens removed
 - [x] Compiled templates cleared once after an update (same fix as Data Keeper 1.6.1)
+- [x] Tested in throwaway DDEV installs with MariaDB 10.11, MySQL 8.0 and PostgreSQL 16, Standard and Pro: counting, reports, rules, robots.txt, 403, control panel pages (fixed counting on PostgreSQL)
 - [x] AI watch, AI rules with robots.txt and 403, signal for bots that ignore robots.txt
 - [x] GA4 connection with service account, connection check (settings and console), AI referrals from GA4
 - [x] Page performance block in the sidebar (entries, categories, other elements with a URL)
