@@ -114,9 +114,10 @@ class Watch extends Component
                 'disallowedHits' => (int)$disallowed,
                 'blockedHits' => (int)$blocked,
             ], [
-                'hits' => new Expression('[[hits]] + 1'),
-                'disallowedHits' => new Expression('[[disallowedHits]] + ' . (int)$disallowed),
-                'blockedHits' => new Expression('[[blockedHits]] + ' . (int)$blocked),
+                // qualified with the table: PostgreSQL finds a bare column name ambiguous in ON CONFLICT … DO UPDATE
+                'hits' => new Expression(Install::DAILY . '.[[hits]] + 1'),
+                'disallowedHits' => new Expression(Install::DAILY . '.[[disallowedHits]] + ' . (int)$disallowed),
+                'blockedHits' => new Expression(Install::DAILY . '.[[blockedHits]] + ' . (int)$blocked),
             ]);
         } catch (\Throwable $e) {
             Craft::warning('Could not count an AI request: ' . $e->getMessage(), __METHOD__);
