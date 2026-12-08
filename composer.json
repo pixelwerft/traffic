@@ -2,7 +2,7 @@
   "name": "pixelwerft/traffic",
   "description": "Google Analytics 4 in the Craft control panel, plus watching and controlling how AI services access your site: crawlers, AI search, live fetches and visitors referred by AI answers.",
   "type": "craft-plugin",
-  "license": "MIT",
+  "license": "proprietary",
   "keywords": [
     "craft",
     "cms",

@@ -44,12 +44,14 @@ class Watch extends Component
         $site = Craft::$app->getSites()->getCurrentSite();
         $path = $this->path($request->getPathInfo());
 
-        $bot = ($settings->aiWatch || $settings->aiControl) ? Bots::match($request->getUserAgent()) : null;
+        // AI control is part of Pro; Standard only counts
+        $control = $settings->aiControl && Traffic::$plugin->isPro();
+        $bot = ($settings->aiWatch || $control) ? Bots::match($request->getUserAgent()) : null;
         if ($bot !== null) {
             $disallowed = false;
             $blocked = false;
             // robots.txt itself stays open, so a bot can read what it is asked to do
-            if ($settings->aiControl && $path !== '/robots.txt') {
+            if ($control && $path !== '/robots.txt') {
                 $rule = Traffic::$plugin->rules->effective($site->id, $bot);
                 $disallowed = $rule['robots'];
                 $blocked = $rule['block'];

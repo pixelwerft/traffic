@@ -1,0 +1,10 @@
+{# A short note on what Traffic Pro adds. Expects `message`. Admins get a link to the plugin's page in the Plugin Store. #}
+<p class="tr-callout tr-pro" role="note">
+  <span class="tr-pro-badge">Pro</span>
+  {{ message }}
+  {% if currentUser.admin %}
+    <a href="{{ url('plugin-store/traffic') }}">{{ 'Upgrade to Pro'|t('traffic') }} →</a>
+  {% else %}
+    <span class="light">{{ 'An administrator can upgrade the plugin.'|t('traffic') }}</span>
+  {% endif %}
+</p>

@@ -2,9 +2,16 @@
 {% set id = 'tr-side-' ~ random() %}
 <fieldset class="tr-side">
   <legend class="h6">{{ 'Traffic'|t('traffic') }}</legend>
-  <div class="meta" id="{{ id }}" data-element-id="{{ element.id }}" data-site-id="{{ element.siteId }}">
-    <p class="light">{{ 'Loading…'|t('traffic') }}</p>
-  </div>
+  {% if locked ?? false %}
+    <div class="meta">
+      <p class="light">{{ 'The figures of this site are part of Traffic Pro.'|t('traffic') }}
+        {% if currentUser.admin %}<a href="{{ url('plugin-store/traffic') }}">{{ 'Upgrade to Pro'|t('traffic') }} →</a>{% endif %}</p>
+    </div>
+  {% else %}
+    <div class="meta" id="{{ id }}" data-element-id="{{ element.id }}" data-site-id="{{ element.siteId }}">
+      <p class="light">{{ 'Loading…'|t('traffic') }}</p>
+    </div>
+  {% endif %}
 </fieldset>
 
 {% css %}

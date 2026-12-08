@@ -2,14 +2,27 @@
 
 [![Craft CMS](https://img.shields.io/badge/Craft%20CMS-%5E5.1-orange.svg)](https://craftcms.com/)
 [![PHP](https://img.shields.io/badge/PHP-%3E%3D8.2-777bb4.svg)](https://php.net/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE.md)
+[![License](https://img.shields.io/badge/license-Craft-blue.svg)](LICENSE.md)
 
 Google Analytics 4 in the Craft control panel – dashboard widgets and the figures of every page right in its edit
 screen – plus a clear view of how AI services use your site, and control over what they may do: which AI bots read
 which pages, how many visitors come from ChatGPT, Perplexity and others, and robots.txt and 403 rules per bot and
 category.
 
-Free and open source (MIT).
+## Editions
+
+| | Standard (free) | Pro (USD 19, then USD 5 per year for updates) |
+| --- | --- | --- |
+| AI watch: AI bots by category, visits from AI services, «AI» page, AI figures per page | ✓ | ✓ |
+| Google Analytics 4 dashboard widgets | ✓ | ✓ |
+| Page performance in the sidebar of the edit screen | ✓ | ✓ |
+| Sites | primary site | all sites |
+| AI rules: robots.txt and 403 per bot and category | – | ✓ |
+| Flag for bots that ignore robots.txt | – | ✓ |
+
+Standard counts AI requests on every site from the start, so the figures of the other sites are there right after an
+upgrade. Switching back to Standard keeps the AI rules in the database; they are just no longer applied. Both editions
+can be tried for free on development and staging environments.
 
 ## Google Analytics 4
 
@@ -52,7 +65,7 @@ Reports are cached (one hour by default).
 - The **«AI» page** shows the requests per day and category, every bot with the pages it read, the most read pages, the
   status codes bots get (e.g. 404s) and the visits from AI services with their landing pages.
 
-## AI rules
+## AI rules (Pro)
 
 Per site, per category and per bot – stored in the database, so they can be changed on a live server where the project
 config is locked:
@@ -115,6 +128,10 @@ return [
     'slimBars' => false,
 ];
 ```
+
+## Licence
+
+Traffic is licensed under the [Craft License](LICENSE.md). Pro is bought in the Plugin Store in the control panel.
 
 ## Support
 

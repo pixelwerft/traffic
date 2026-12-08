@@ -1,5 +1,5 @@
-{# Site and date range. Expects `site` (null: all sites), `days`, `ranges` and `baseUrl`. #}
-{% set allSites = craft.app.sites.allSites %}
+{# Site and date range. Expects `site` (null: all sites), `days`, `ranges` and `baseUrl`. Other sites are part of Pro. #}
+{% set allSites = plugin('traffic').isPro() ? craft.app.sites.allSites : [] %}
 <form class="tr-filters" method="get" action="{{ url(baseUrl) }}">
   {% if allSites|length > 1 %}
     <div class="select">

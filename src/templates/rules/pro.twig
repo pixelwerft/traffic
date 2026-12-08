@@ -1,0 +1,21 @@
+{# Standard edition: what the AI rules of Traffic Pro do. #}
+{% extends '_layouts/cp' %}
+
+{% set title = 'AI rules'|t('traffic') %}
+{% set selectedSubnavItem = 'rules' %}
+
+{% block content %}
+  {% include 'traffic/_includes/styles' %}
+  {% include 'traffic/_includes/pro' with { message: 'AI rules are part of Traffic Pro.'|t('traffic') } %}
+
+  <h2>{{ 'Decide what AI bots may do'|t('traffic') }}</h2>
+  <ul class="tr-pro-list">
+    <li>{{ 'Disallow AI bots in robots.txt, per bot and per category, for every site.'|t('traffic') }}</li>
+    <li>{{ 'Refuse AI training without leaving Google or Apple search (Google-Extended, Applebot-Extended).'|t('traffic') }}</li>
+    <li>{{ 'Block AI bots with a 403 on requests that reach Craft.'|t('traffic') }}</li>
+    <li>{{ 'robots.txt served by the plugin, or the AI part in your own template.'|t('traffic') }}</li>
+    <li>{{ 'See which bots keep crawling although robots.txt disallows them.'|t('traffic') }}</li>
+    <li>{{ 'Figures and widgets for every site of the installation.'|t('traffic') }}</li>
+  </ul>
+  <p class="light">{{ 'The rules are kept in the database, so they can be changed on a live server. Switching back to Standard keeps them; they are just no longer applied.'|t('traffic') }}</p>
+{% endblock %}

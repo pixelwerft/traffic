@@ -40,7 +40,8 @@ abstract class BaseWidget extends Widget
     public function siteId(): int
     {
         $sites = Craft::$app->getSites();
-        $site = $this->siteHandle ? $sites->getSiteByHandle($this->siteHandle) : null;
+        // other sites are part of Pro; a widget set up in Pro falls back to the primary site in Standard
+        $site = $this->siteHandle && Traffic::$plugin->isPro() ? $sites->getSiteByHandle($this->siteHandle) : null;
         return ($site ?? $sites->getPrimarySite())->id;
     }
 

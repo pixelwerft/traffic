@@ -14,6 +14,9 @@
 {% block content %}
   {% include 'traffic/_includes/styles' %}
   {% include 'traffic/_includes/filters' with { baseUrl: 'traffic/ai' } %}
+  {% if lockedSites %}
+    {% include 'traffic/_includes/pro' with { message: 'Traffic Standard shows the primary site. Pro adds the figures of every other site – they are counted already.'|t('traffic') } %}
+  {% endif %}
 
   {% if not watching %}
     <p class="tr-callout tr-warning">{{ 'Counting AI bots is switched off in the settings. The figures below stop at the day it was switched off.'|t('traffic') }}</p>
@@ -44,7 +47,7 @@
     {% endif %}
   </div>
 
-  {% if report.disallowedBots|length %}
+  {% if pro and report.disallowedBots|length %}
     <div class="tr-callout tr-warning" role="note">
       <strong>{{ 'Disallowed in robots.txt, but still crawling:'|t('traffic') }}</strong>
       {% for b in report.disallowedBots %}
@@ -82,10 +85,10 @@
           <tbody>
           {% for b in report.byBot %}
             <tr>
-              <td><a href="{{ url('traffic/ai/bot/' ~ b.agent, { site: siteParam, days: days }) }}">{{ b.agent }}</a><br><span class="light smalltext">{{ bots[b.agent].vendor ?? '' }}</span></td>
+              <td class="nowrap"><a href="{{ url('traffic/ai/bot/' ~ b.agent, { site: siteParam, days: days }) }}">{{ b.agent }}</a><br><span class="light smalltext">{{ bots[b.agent].vendor ?? '' }}</span></td>
               <td><span class="tr-pill {{ b.category }}">{{ catLabels[b.category] ?? b.category }}</span>
                 {% if b.blocked %}<span class="tr-pill alert">{{ 'blocked'|t('traffic') }}</span>{% endif %}
-                {% if b.disallowed %}<span class="tr-pill alert">{{ 'ignores robots.txt'|t('traffic') }}</span>{% endif %}</td>
+                {% if pro and b.disallowed %}<span class="tr-pill alert">{{ 'ignores robots.txt'|t('traffic') }}</span>{% endif %}</td>
               <td class="tr-num">{{ b.hits|number }}</td>
               <td class="tr-num">{{ b.pages|number }}</td>
               <td style="width: 25%"><div class="tr-bar {{ b.category }}"><span style="width: {{ (b.hits / top * 100)|round(1) }}%"></span></div></td>

@@ -5,6 +5,7 @@ namespace pixelwerft\traffic\controllers;
 use Craft;
 use craft\web\Controller;
 use pixelwerft\traffic\Traffic;
+use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
 /**
@@ -16,6 +17,9 @@ class RobotsController extends Controller
 
     public function actionIndex(): Response
     {
+        if (!Traffic::$plugin->isPro()) {
+            throw new NotFoundHttpException();
+        }
         $site = Craft::$app->getSites()->getCurrentSite();
         $response = $this->response;
         $response->format = Response::FORMAT_RAW;

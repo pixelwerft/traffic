@@ -8,10 +8,12 @@ use craft\web\Controller;
 use pixelwerft\traffic\helpers\Bots;
 use pixelwerft\traffic\Traffic;
 use yii\web\BadRequestHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\web\Response;
 
 /**
- * The AI rules of a site and its robots.txt. Kept in the database, so they can be changed on a live server.
+ * The AI rules of a site and its robots.txt. Kept in the database, so they can be changed on a live server. Pro only;
+ * Standard shows what Pro adds.
  */
 class RulesController extends Controller
 {
@@ -26,6 +28,9 @@ class RulesController extends Controller
 
     public function actionIndex(): Response
     {
+        if (!Traffic::$plugin->isPro()) {
+            return $this->renderTemplate('traffic/rules/pro');
+        }
         $sites = Craft::$app->getSites();
         $handle = $this->request->getQueryParam('site');
         $site = ($handle ? $sites->getSiteByHandle($handle) : null) ?? $sites->getPrimarySite();
@@ -47,6 +52,9 @@ class RulesController extends Controller
     public function actionSave(): ?Response
     {
         $this->requirePostRequest();
+        if (!Traffic::$plugin->isPro()) {
+            throw new ForbiddenHttpException('AI rules are part of Traffic Pro.');
+        }
         $siteId = (int)$this->request->getRequiredBodyParam('siteId');
         $site = Craft::$app->getSites()->getSiteById($siteId);
         if (!$site) {

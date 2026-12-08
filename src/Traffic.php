@@ -25,6 +25,7 @@ use pixelwerft\traffic\widgets\OverviewWidget;
 use pixelwerft\traffic\widgets\RankedWidget;
 use pixelwerft\traffic\widgets\ReportWidget;
 use craft\events\RegisterComponentTypesEvent;
+use craft\helpers\FileHelper;
 use craft\services\Dashboard;
 use pixelwerft\traffic\sources\Ga4;
 use pixelwerft\traffic\sources\SourceInterface;
@@ -42,6 +43,9 @@ use yii\base\Event;
  */
 class Traffic extends Plugin
 {
+    public const EDITION_STANDARD = 'standard';
+    public const EDITION_PRO = 'pro';
+
     public const PERMISSION_VIEW = 'traffic-viewData';
     public const PERMISSION_RULES = 'traffic-manageAiRules';
 
@@ -63,6 +67,21 @@ class Traffic extends Plugin
         ];
     }
 
+    /**
+     * Standard (free): AI watch, GA4 widgets and the sidebar block, for the primary site.
+     * Pro: AI control (robots.txt, 403, the flag for bots that ignore robots.txt) and every site.
+     *
+     * Switching editions never loses data: AI requests are counted on every site in both editions, and the AI rules
+     * stay in the database – Standard only stops applying them.
+     */
+    public static function editions(): array
+    {
+        return [
+            self::EDITION_STANDARD,
+            self::EDITION_PRO,
+        ];
+    }
+
     public function init(): void
     {
         parent::init();
@@ -70,6 +89,10 @@ class Traffic extends Plugin
 
         if (Craft::$app->getRequest()->getIsConsoleRequest()) {
             $this->controllerNamespace = 'pixelwerft\\traffic\\console\\controllers';
+        }
+        if (Craft::$app->getRequest()->getIsCpRequest()) {
+            // the plugin's templates are only used in the control panel
+            $this->dropStaleCompiledTemplates();
         }
 
         $this->registerPermissions();
@@ -99,6 +122,68 @@ class Traffic extends Plugin
         return $this->ga4;
     }
 
+    /**
+     * Makes sure the control panel never works with compiled copies of the plugin's templates from another version.
+     *
+     * Craft keeps the compiled copy of a template as long as the template file is not newer than the copy. An update
+     * installs the files with the date of the release, which can be older than a copy compiled from the previous
+     * version in the meantime – and a page goes on showing its old version. So the plugin remembers its version and
+     * the dates of its template files; when they change, the compiled templates are cleared once (as «Compiled
+     * templates» in Craft's «Caches» utility does), and taken out of OPcache first.
+     */
+    private function dropStaleCompiledTemplates(): void
+    {
+        try {
+            $seen = $this->getVersion();
+            foreach (FileHelper::findFiles($this->getBasePath() . '/templates', ['only' => ['*.twig']]) as $file) {
+                $seen .= '|' . $file . ':' . filemtime($file);
+            }
+            $seen = md5($seen);
+
+            $marker = Craft::$app->getPath()->getRuntimePath() . '/traffic/templates-seen';
+            if (@file_get_contents($marker) === $seen) {
+                return;
+            }
+            // only if it can be remembered: otherwise every request would clear the templates again
+            FileHelper::createDirectory(dirname($marker));
+            if (@file_put_contents($marker, $seen, LOCK_EX) === false) {
+                Craft::warning('Could not remember the state of the templates. Is the storage folder writable?', __METHOD__);
+                return;
+            }
+            $compiled = Craft::$app->getPath()->getCompiledTemplatesPath(false);
+            if (is_dir($compiled)) {
+                foreach (FileHelper::findFiles($compiled, ['only' => ['*.php']]) as $file) {
+                    FileHelper::invalidate($file);
+                }
+                FileHelper::clearDirectory($compiled);
+            }
+            Craft::info('The templates of the plugin changed: cleared the compiled templates.', __METHOD__);
+        } catch (\Throwable $e) {
+            Craft::warning('Could not check the compiled templates: ' . $e->getMessage(), __METHOD__);
+        }
+    }
+
+    public function isPro(): bool
+    {
+        return $this->is(self::EDITION_PRO);
+    }
+
+    /**
+     * Whether the figures of a site may be shown: every site in Pro, the primary site in Standard.
+     */
+    public function siteAllowed(int $siteId): bool
+    {
+        return $this->isPro() || $siteId === Craft::$app->getSites()->getPrimarySite()->id;
+    }
+
+    /**
+     * Whether the installation has sites that only Pro shows.
+     */
+    public function hasLockedSites(): bool
+    {
+        return !$this->isPro() && count(Craft::$app->getSites()->getAllSites()) > 1;
+    }
+
     public static function t(string $message, array $params = []): string
     {
         return Craft::t('traffic', $message, $params);
@@ -106,6 +191,8 @@ class Traffic extends Plugin
 
     /**
      * The item in the navigation, for users with the view permission.
+     *
+     * «AI rules» stays in the subnav in Standard too: the page explains what Pro adds.
      *
      * `hasCpSection` stays off: Craft would then also ask for its own permission «Access Traffic», and a group would
      * need two permissions for one thing. The pages are there whether the item shows or not.
@@ -210,7 +297,7 @@ class Traffic extends Plugin
     {
         Event::on(UrlManager::class, UrlManager::EVENT_REGISTER_SITE_URL_RULES, function(RegisterUrlRulesEvent $event) {
             $site = Craft::$app->getSites()->getCurrentSite();
-            if (in_array($site->id, $this->rules->robotsSites(), true)) {
+            if ($this->isPro() && in_array($site->id, $this->rules->robotsSites(), true)) {
                 $event->rules['robots.txt'] = 'traffic/robots/index';
             }
         });
@@ -236,7 +323,10 @@ class Traffic extends Plugin
             if (!$this->sidebarShows($page)) {
                 return;
             }
-            $event->html .= Craft::$app->getView()->renderTemplate('traffic/_sidebar/block', ['element' => $page]);
+            $event->html .= Craft::$app->getView()->renderTemplate('traffic/_sidebar/block', [
+                'element' => $page,
+                'locked' => !$this->siteAllowed($page->siteId),
+            ]);
         });
     }
 

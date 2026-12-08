@@ -1,5 +1,5 @@
 {% import '_includes/forms' as forms %}
-{% set sites = craft.app.sites.allSites %}
+{% set sites = plugin('traffic').isPro() ? craft.app.sites.allSites : [] %}
 {% if sites|length > 1 %}
   {{ forms.selectField({
     label: 'Site'|t('traffic'), name: 'siteHandle', value: widget.siteHandle,

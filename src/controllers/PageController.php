@@ -7,6 +7,7 @@ use craft\base\ElementInterface;
 use craft\web\Controller;
 use DateTime;
 use pixelwerft\traffic\Traffic;
+use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
@@ -28,6 +29,9 @@ class PageController extends Controller
         $element = Craft::$app->getElements()->getElementById($elementId, null, $siteId);
         if (!$element || !$element->getUrl()) {
             throw new NotFoundHttpException('Element not found');
+        }
+        if (!Traffic::$plugin->siteAllowed($element->siteId)) {
+            throw new ForbiddenHttpException('The figures of this site are part of Traffic Pro.');
         }
 
         $tz = new \DateTimeZone(Craft::$app->getTimeZone());

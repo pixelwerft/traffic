@@ -20,6 +20,6 @@
   <strong>{{ 'AI'|t('traffic') }}:</strong>
   {{ '{n} requests of AI bots'|t('traffic', { n: ai.total|number }) }},
   {{ '{n} visits from AI services'|t('traffic', { n: ai.referralTotal|number }) }}
-  {% if ai.disallowedBots|length %}<br><span class="error">{{ '{n} bots ignore robots.txt.'|t('traffic', { n: ai.disallowedBots|length }) }}</span>{% endif %}
+  {% if plugin('traffic').isPro() and ai.disallowedBots|length %}<br><span class="error">{{ '{n, plural, =1{# bot ignores} other{# bots ignore}} robots.txt.'|t('traffic', { n: ai.disallowedBots|length }) }}</span>{% endif %}
   · <a href="{{ url('traffic/ai', { site: siteHandle, days: widget.days in [7, 30, 90, 365] ? widget.days : 30 }) }}">{{ 'Details'|t('traffic') }} →</a>
 </div>

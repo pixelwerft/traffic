@@ -45,6 +45,8 @@ class AiController extends Controller
             'referrals' => $settings->aiReferrals,
             'ga4Referrals' => $site ? Traffic::$plugin->watch->referralsFromGa4($site->id, $from, $to) : null,
             'ga4Configured' => $site && Traffic::$plugin->source()->isConfigured($site->id),
+            'pro' => Traffic::$plugin->isPro(),
+            'lockedSites' => Traffic::$plugin->hasLockedSites(),
         ]);
     }
 
@@ -62,7 +64,8 @@ class AiController extends Controller
             'bot' => $bot,
             'info' => Bots::LIST[$bot],
             'pages' => Traffic::$plugin->watch->pagesOf($site?->id, $from, $to, $bot),
-            'rule' => $site ? Traffic::$plugin->rules->effective($site->id, $bot) : null,
+            'rule' => $site && Traffic::$plugin->isPro() ? Traffic::$plugin->rules->effective($site->id, $bot) : null,
+            'pro' => Traffic::$plugin->isPro(),
         ]);
     }
 
@@ -76,7 +79,8 @@ class AiController extends Controller
         $request = $this->request;
         $handle = $request->getQueryParam('site');
         $sites = Craft::$app->getSites();
-        if (count($sites->getAllSites()) === 1) {
+        if (count($sites->getAllSites()) === 1 || !Traffic::$plugin->isPro()) {
+            // one site, or Standard: the primary site
             $site = $sites->getPrimarySite();
         } else {
             // several sites: all of them together unless one is picked
