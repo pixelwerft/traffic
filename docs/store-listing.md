@@ -14,7 +14,7 @@ from `composer.json`; descriptions and URLs are not synced again afterwards, so 
 | Documentation URL | `https://github.com/pixelwerft/traffic/blob/main/README.md` |
 | Changelog | `CHANGELOG.md` |
 | Icon | `src/icon.svg` |
-| Screenshots | `docs/screenshots/…` (to do: AI page, AI rules, sidebar block, dashboard widgets) |
+| Screenshots | `docs/screenshots/dashboard.png`, `ai.png`, `ai-bot.png`, `rules.png`, `sidebar.png` (made-up data) |
 | Keywords | analytics, google analytics, ga4, ai, ai crawler, bots, robots.txt, chatgpt, llm, seo |
 | Categories | pick what fits best in the form, e.g. analytics, SEO, security |
 
@@ -80,9 +80,8 @@ reports.
 1. Ask Pixel & Tonic before adding editions (their docs ask plugin developers to get in touch first).
    A plugin submitted as free cannot become commercial later, but it may get a commercial edition as long as the free
    edition keeps its crucial features. Submitting with both editions from the start is still the clearer way.
-2. Switch the licence to the Craft License: its text in `LICENSE.md` with «pixelwerft GmbH» as the name,
-   `"license": "proprietary"` in `composer.json`, README badge and text.
-3. Build the editions in the code (see TODO.md).
+2. ~~Switch the licence to the Craft License~~ (done).
+3. ~~Build the editions in the code~~ (done).
 4. Push the code to the GitHub repository (the Console cannot load an empty repository).
 5. Add the plugin in the Console, set the edition prices and submit it for approval.
 6. Tag the release (`v1.0.0`) and push the tag; the heading in `CHANGELOG.md` must be `## 1.0.0 - YYYY-MM-DD`.

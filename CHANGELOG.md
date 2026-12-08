@@ -7,6 +7,9 @@ All notable changes to this project are documented in this file. The format is b
 ## Unreleased
 
 ### Added
+- Editions: Standard (free) with AI watch, GA4 widgets and the sidebar block for the primary site; Pro with the AI
+  rules (robots.txt, 403, the flag for bots that ignore robots.txt) and every site. AI requests are counted on every
+  site in both editions, and switching editions keeps the AI rules.
 - Google Analytics 4 through the Data API with a service account (no Google client library), cached reports, adapter
   interface for further sources, connection check in the settings and as `php craft traffic/ga4/check`.
 - Dashboard widgets «Traffic overview», «Traffic report» (counter, line, bars, pie) and «Traffic ranking» (17 lists),
@@ -15,8 +18,9 @@ All notable changes to this project are documented in this file. The format is b
   top sources, AI bots and visits from AI services. Per section and category group.
 - Colour schemes, compact lists, slim bars; country flags.
 - Visits from AI services according to GA4 on the «AI» page.
-- AI watch: AI bots recognised by their user agent (training, AI search, live fetch) and visits referred by AI
-  services (Referer, `utm_source`), counted per day, site, page and status code. No IP addresses, no cookies.
+- AI watch: about 30 AI bots recognised by their user agent (training, AI search, live fetch), checked against the
+  providers' own documentation, and visits referred by AI services (Referer, `utm_source`), counted per day, site,
+  page and status code. No IP addresses, no cookies.
 - «AI» page: requests per day and category, bots with the pages they read, most read pages, status codes, visits from
   AI services with their landing pages.
 - AI rules per site, category and bot: disallow in robots.txt, block with 403. Stored in the database, so they can be
@@ -26,3 +30,5 @@ All notable changes to this project are documented in this file. The format is b
 - Flag for bots that are disallowed in robots.txt but keep crawling.
 - Permissions «View traffic data» and «Manage AI rules and robots.txt»; navigation item on demand.
 - Translations: English, German.
+- Compiled templates are cleared once after an update, so the control panel never shows pages of the version
+  before.

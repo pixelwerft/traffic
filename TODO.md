@@ -6,10 +6,7 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ### Before 1.0.0
 
-- [ ] Editions Standard (free) and Pro (USD 19, renewal USD 5 per year): `editions()` in the plugin class, Pro checks for AI control (rules page, robots.txt route, 403, `trafficAiRobots()`, «ignores robots.txt» flag) and for sites other than the primary one; upgrade hints in Standard. Edition handles `standard` and `pro` (`standard` is what Craft already stores for plugins without editions, so existing installs stay on it). Ask Pixel & Tonic first (editions). A free plugin may get a commercial edition later, as long as the free edition keeps its crucial features; still submit with both editions. Switching editions must never lose data (rules stay in the database, Standard only stops applying them). Listing: `docs/store-listing.md`
-- [ ] Licence: MIT → Craft License (`LICENSE.md` with «pixelwerft GmbH», `"license": "proprietary"` in `composer.json`, README badge and text)
-- [ ] Screenshots for the store: AI page, AI rules, sidebar block, dashboard widgets
-- [ ] Verify the current user agents with each provider before building the bot list
+- [ ] Ask Pixel & Tonic about the editions (their docs ask for it before adding editions)
 - [ ] Check which GA4 Data API dimensions exist for downloads, screen resolutions and exit pages
 - [ ] Match GA4 page paths to element URLs (language prefixes, trailing slashes)
 - [ ] Test GA4 with a real property: overview, report, ranking presets (downloads: `fileName`, key events), sidebar block, AI referrals from GA4
@@ -36,6 +33,11 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ## Done
 
+- [x] Editions Standard (free) and Pro (USD 19, renewal USD 5 per year): `editions()`, Pro checks for AI control (rules page, robots.txt route, 403, `trafficAiRobots()`, «ignores robots.txt» flag) and for sites other than the primary one, Pro notes in Standard. Switching editions keeps the data
+- [x] Licence: Craft License (`LICENSE.md`, `"license": "proprietary"`, README)
+- [x] Screenshots for the store with made-up data: `docs/screenshots/` (dashboard, AI page, bot, AI rules, sidebar block)
+- [x] Bot list checked against the providers' own documentation (December 2026): categories corrected, Mistral, Meta, Amazon and Google agents added, undocumented tokens removed
+- [x] Compiled templates cleared once after an update (same fix as Data Keeper 1.6.1)
 - [x] AI watch, AI rules with robots.txt and 403, signal for bots that ignore robots.txt
 - [x] GA4 connection with service account, connection check (settings and console), AI referrals from GA4
 - [x] Page performance block in the sidebar (entries, categories, other elements with a URL)
