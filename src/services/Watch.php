@@ -44,7 +44,7 @@ class Watch extends Component
         $site = Craft::$app->getSites()->getCurrentSite();
         $path = $this->path($request->getPathInfo());
 
-        // AI control is part of Pro; Standard only counts
+        // AI control is part of Pro; Lite only counts
         $control = $settings->aiControl && Traffic::$plugin->isPro();
         $bot = ($settings->aiWatch || $control) ? Bots::match($request->getUserAgent()) : null;
         if ($bot !== null) {

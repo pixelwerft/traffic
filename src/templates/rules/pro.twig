@@ -1,4 +1,4 @@
-{# Standard edition: what the AI rules of Traffic Pro do. #}
+{# Lite edition: what the AI rules of Traffic Pro do. #}
 {% extends '_layouts/cp' %}
 
 {% set title = 'AI rules'|t('traffic') %}
@@ -17,5 +17,5 @@
     <li>{{ 'See which bots keep crawling although robots.txt disallows them.'|t('traffic') }}</li>
     <li>{{ 'Figures and widgets for every site of the installation.'|t('traffic') }}</li>
   </ul>
-  <p class="light">{{ 'The rules are kept in the database, so they can be changed on a live server. Switching back to Standard keeps them; they are just no longer applied.'|t('traffic') }}</p>
+  <p class="light">{{ 'The rules are kept in the database, so they can be changed on a live server. Switching back to Lite keeps them; they are just no longer applied.'|t('traffic') }}</p>
 {% endblock %}

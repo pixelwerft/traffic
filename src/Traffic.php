@@ -43,7 +43,7 @@ use yii\base\Event;
  */
 class Traffic extends Plugin
 {
-    public const EDITION_STANDARD = 'standard';
+    public const EDITION_LITE = 'lite';
     public const EDITION_PRO = 'pro';
 
     public const PERMISSION_VIEW = 'traffic-viewData';
@@ -68,16 +68,16 @@ class Traffic extends Plugin
     }
 
     /**
-     * Standard (free): AI watch, GA4 widgets and the sidebar block, for the primary site.
+     * Lite (free): AI watch, GA4 widgets and the sidebar block, for the primary site.
      * Pro: AI control (robots.txt, 403, the flag for bots that ignore robots.txt) and every site.
      *
      * Switching editions never loses data: AI requests are counted on every site in both editions, and the AI rules
-     * stay in the database – Standard only stops applying them.
+     * stay in the database – Lite only stops applying them.
      */
     public static function editions(): array
     {
         return [
-            self::EDITION_STANDARD,
+            self::EDITION_LITE,
             self::EDITION_PRO,
         ];
     }
@@ -169,7 +169,7 @@ class Traffic extends Plugin
     }
 
     /**
-     * Whether the figures of a site may be shown: every site in Pro, the primary site in Standard.
+     * Whether the figures of a site may be shown: every site in Pro, the primary site in Lite.
      */
     public function siteAllowed(int $siteId): bool
     {
@@ -192,7 +192,7 @@ class Traffic extends Plugin
     /**
      * The item in the navigation, for users with the view permission.
      *
-     * «AI rules» stays in the subnav in Standard too: the page explains what Pro adds.
+     * «AI rules» stays in the subnav in Lite too: the page explains what Pro adds.
      *
      * `hasCpSection` stays off: Craft would then also ask for its own permission «Access Traffic», and a group would
      * need two permissions for one thing. The pages are there whether the item shows or not.

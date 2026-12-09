@@ -199,8 +199,8 @@ return [
     'robots.txt served by the plugin, or the AI part in your own template.' => 'Die robots.txt vom Plugin ausliefern lassen oder den KI-Teil ins eigene Template einbauen.',
     'See which bots keep crawling although robots.txt disallows them.' => 'Sehen, welche Bots weiter crawlen, obwohl die robots.txt es verbietet.',
     'Figures and widgets for every site of the installation.' => 'Zahlen und Widgets für jede Site der Installation.',
-    'The rules are kept in the database, so they can be changed on a live server. Switching back to Standard keeps them; they are just no longer applied.' => 'Die Regeln liegen in der Datenbank und lassen sich deshalb auch auf dem Live-Server ändern. Beim Wechsel zurück zu Standard bleiben sie erhalten, werden aber nicht mehr angewendet.',
-    'Traffic Standard shows the primary site. Pro adds the figures of every other site – they are counted already.' => 'Traffic Standard zeigt die Haupt-Site. Pro zeigt auch die Zahlen aller anderen Sites – gezählt werden sie bereits.',
+    'The rules are kept in the database, so they can be changed on a live server. Switching back to Lite keeps them; they are just no longer applied.' => 'Die Regeln liegen in der Datenbank und lassen sich deshalb auch auf dem Live-Server ändern. Beim Wechsel zurück zu Lite bleiben sie erhalten, werden aber nicht mehr angewendet.',
+    'Traffic Lite shows the primary site. Pro adds the figures of every other site – they are counted already.' => 'Traffic Lite zeigt die Haupt-Site. Pro zeigt auch die Zahlen aller anderen Sites – gezählt werden sie bereits.',
     'The figures of this site are part of Traffic Pro.' => 'Die Zahlen dieser Site gehören zu Traffic Pro.',
     'Shown with Traffic Pro.' => 'Wird mit Traffic Pro angezeigt.',
 ];

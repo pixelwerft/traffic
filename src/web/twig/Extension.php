@@ -17,7 +17,7 @@ class Extension extends AbstractExtension
     {
         return [
             new TwigFunction('trafficAiRobots', function(?int $siteId = null): string {
-                // part of Pro; in Standard the rules are kept, but not applied
+                // part of Pro; in Lite the rules are kept, but not applied
                 if (!Traffic::$plugin->isPro()) {
                     return '';
                 }

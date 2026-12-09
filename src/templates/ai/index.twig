@@ -15,7 +15,7 @@
   {% include 'traffic/_includes/styles' %}
   {% include 'traffic/_includes/filters' with { baseUrl: 'traffic/ai' } %}
   {% if lockedSites %}
-    {% include 'traffic/_includes/pro' with { message: 'Traffic Standard shows the primary site. Pro adds the figures of every other site – they are counted already.'|t('traffic') } %}
+    {% include 'traffic/_includes/pro' with { message: 'Traffic Lite shows the primary site. Pro adds the figures of every other site – they are counted already.'|t('traffic') } %}
   {% endif %}
 
   {% if not watching %}

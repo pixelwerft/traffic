@@ -13,7 +13,7 @@ use yii\web\Response;
 
 /**
  * The AI rules of a site and its robots.txt. Kept in the database, so they can be changed on a live server. Pro only;
- * Standard shows what Pro adds.
+ * Lite shows what Pro adds.
  */
 class RulesController extends Controller
 {

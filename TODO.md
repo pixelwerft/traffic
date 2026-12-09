@@ -32,12 +32,12 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ## Done
 
-- [x] Editions Standard (free) and Pro (USD 19, renewal USD 5 per year): `editions()`, Pro checks for AI control (rules page, robots.txt route, 403, `trafficAiRobots()`, «ignores robots.txt» flag) and for sites other than the primary one, Pro notes in Standard. Switching editions keeps the data
+- [x] Editions Lite (free) and Pro (USD 19, renewal USD 5 per year): `editions()`, Pro checks for AI control (rules page, robots.txt route, 403, `trafficAiRobots()`, «ignores robots.txt» flag) and for sites other than the primary one, Pro notes in Lite. Switching editions keeps the data
 - [x] Licence: Craft License (`LICENSE.md`, `"license": "proprietary"`, README)
 - [x] Screenshots for the store with made-up data: `docs/screenshots/` (dashboard, AI page, bot, AI rules, sidebar block)
 - [x] Bot list checked against the providers' own documentation (December 2026): categories corrected, Mistral, Meta, Amazon and Google agents added, undocumented tokens removed
 - [x] Compiled templates cleared once after an update (same fix as Data Keeper 1.6.1)
-- [x] Tested in throwaway DDEV installs with MariaDB 10.11, MySQL 8.0 and PostgreSQL 16, Standard and Pro: counting, reports, rules, robots.txt, 403, control panel pages (fixed counting on PostgreSQL)
+- [x] Tested in throwaway DDEV installs with MariaDB 10.11, MySQL 8.0 and PostgreSQL 16, Lite and Pro: counting, reports, rules, robots.txt, 403, control panel pages (fixed counting on PostgreSQL)
 - [x] AI watch, AI rules with robots.txt and 403, signal for bots that ignore robots.txt
 - [x] GA4 connection with service account, connection check (settings and console), AI referrals from GA4
 - [x] Page performance block in the sidebar (entries, categories, other elements with a URL)

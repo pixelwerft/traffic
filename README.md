@@ -11,7 +11,7 @@ category.
 
 ## Editions
 
-| | Standard (free) | Pro (USD 19, then USD 5 per year for updates) |
+| | Lite (free) | Pro (USD 19, then USD 5 per year for updates) |
 | --- | --- | --- |
 | AI watch: AI bots by category, visits from AI services, «AI» page, AI figures per page | ✓ | ✓ |
 | Google Analytics 4 dashboard widgets | ✓ | ✓ |
@@ -20,8 +20,8 @@ category.
 | AI rules: robots.txt and 403 per bot and category | – | ✓ |
 | Flag for bots that ignore robots.txt | – | ✓ |
 
-Standard counts AI requests on every site from the start, so the figures of the other sites are there right after an
-upgrade. Switching back to Standard keeps the AI rules in the database; they are just no longer applied. Both editions
+Lite counts AI requests on every site from the start, so the figures of the other sites are there right after an
+upgrade. Switching back to Lite keeps the AI rules in the database; they are just no longer applied. Both editions
 can be tried for free on development and staging environments.
 
 ## Google Analytics 4

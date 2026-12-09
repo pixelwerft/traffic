@@ -7,7 +7,7 @@ All notable changes to this project are documented in this file. The format is b
 ## Unreleased
 
 ### Added
-- Editions: Standard (free) with AI watch, GA4 widgets and the sidebar block for the primary site; Pro with the AI
+- Editions: Lite (free) with AI watch, GA4 widgets and the sidebar block for the primary site; Pro with the AI
   rules (robots.txt, 403, the flag for bots that ignore robots.txt) and every site. AI requests are counted on every
   site in both editions, and switching editions keeps the AI rules.
 - Google Analytics 4 through the Data API with a service account (no Google client library), cached reports, adapter

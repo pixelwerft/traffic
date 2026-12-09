@@ -80,7 +80,7 @@ class AiController extends Controller
         $handle = $request->getQueryParam('site');
         $sites = Craft::$app->getSites();
         if (count($sites->getAllSites()) === 1 || !Traffic::$plugin->isPro()) {
-            // one site, or Standard: the primary site
+            // one site, or Lite: the primary site
             $site = $sites->getPrimarySite();
         } else {
             // several sites: all of them together unless one is picked
