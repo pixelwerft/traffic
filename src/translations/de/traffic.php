@@ -203,4 +203,12 @@ return [
     'Traffic Lite shows the primary site. Pro adds the figures of every other site – they are counted already.' => 'Traffic Lite zeigt die Haupt-Site. Pro zeigt auch die Zahlen aller anderen Sites – gezählt werden sie bereits.',
     'The figures of this site are part of Traffic Pro.' => 'Die Zahlen dieser Site gehören zu Traffic Pro.',
     'Shown with Traffic Pro.' => 'Wird mit Traffic Pro angezeigt.',
+    'Block on the server' => 'Auf dem Server sperren',
+    'The 403 above works for requests that reach Craft. Pages from a static cache or a CDN never do. The same rules as web server or Cloudflare configuration also cover those and cost no PHP. Copy them again after changing the rules. Requests blocked there are not counted by Traffic.' => 'Die 403 oben greift bei Anfragen, die bis zu Craft kommen. Seiten aus einem statischen Cache oder einem CDN kommen nie dort an. Dieselben Regeln als Konfiguration für den Webserver oder Cloudflare erfassen auch diese und kosten kein PHP. Nach einer Änderung der Regeln neu kopieren. Dort gesperrte Anfragen zählt Traffic nicht.',
+    'No bot is blocked with 403 on this site (saved state).' => 'Auf dieser Site ist kein Bot mit 403 gesperrt (gespeicherter Stand).',
+    'This site shares its host with another site, so the server cannot tell them apart. The rules below apply to every site on this host.' => 'Diese Site teilt den Host mit einer anderen Site, der Server kann sie nicht unterscheiden. Die Regeln unten gelten für alle Sites auf diesem Host.',
+    'In .htaccess in the web root (or the virtual host), above the rules of Craft.' => 'In die .htaccess im Web-Root (oder den Virtual Host), oberhalb der Regeln von Craft.',
+    'The map goes into the http block, the two lines into the server block of the site. Reload Nginx afterwards.' => 'Die map gehört in den http-Block, die zwei Zeilen in den server-Block der Site. Danach Nginx neu laden.',
+    'Security → WAF → Custom rules → Create rule → Edit expression; action «Block».' => 'Security → WAF → Custom rules → Create rule → Edit expression; Aktion «Block».',
+    'The same rules for Apache, Nginx or Cloudflare, to block in front of Craft – also for cached pages.' => 'Dieselben Regeln für Apache, Nginx oder Cloudflare, um vor Craft zu sperren – auch für Seiten aus dem Cache.',
 ];

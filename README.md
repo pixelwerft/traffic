@@ -18,6 +18,7 @@ category.
 | Page performance in the sidebar of the edit screen | ✓ | ✓ |
 | Sites | primary site | all sites |
 | AI rules: robots.txt and 403 per bot and category | – | ✓ |
+| Server rules for Apache, Nginx and Cloudflare | – | ✓ |
 | Flag for bots that ignore robots.txt | – | ✓ |
 
 Lite counts AI requests on every site from the start, so the figures of the other sites are there right after an
@@ -81,12 +82,20 @@ imprint). Sites that build robots.txt themselves add the AI part with `{{ traffi
 
 Everything is off until someone switches it on. Search engines are never affected.
 
+### Block on the server
+
+The 403 rules of a site are also shown as configuration for the web server or the CDN in front of Craft, ready to
+copy: an Apache block for `.htaccess`, an Nginx `map` with two lines for the server block, and an expression for a
+Cloudflare WAF custom rule. Blocking there also covers pages from a static cache or a CDN and costs no PHP. The
+snippets are built from the saved rules, so copy them again after a change; requests blocked there are not counted by
+Traffic. `/robots.txt` stays open in all of them.
+
 ### Limits
 
 - User agents can be faked. A bot that ignores robots.txt may also hide who it is.
 - AI browsers and agents that act in a normal browser look like human visitors.
-- Pages answered by a cache or CDN never reach Craft – they are neither counted nor blocked. The reliable place to
-  block is the CDN or firewall in front of the site.
+- Pages answered by a cache or CDN never reach Craft – they are neither counted nor blocked by the plugin. Use the
+  server rules above to block them in front of Craft.
 
 
 ## Permissions

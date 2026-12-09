@@ -6,6 +6,7 @@ use Craft;
 use craft\db\Query;
 use craft\helpers\Db;
 use pixelwerft\traffic\helpers\Bots;
+use pixelwerft\traffic\helpers\ServerRules;
 use pixelwerft\traffic\migrations\Install;
 use yii\base\Component;
 
@@ -85,6 +86,69 @@ class Rules extends Component
             throw $e;
         }
         unset($this->memo[$siteId]);
+    }
+
+    /**
+     * Bots that get a 403 on a site. `robotsOnly` tokens never appear in a user agent, so they are left out.
+     *
+     * @return string[]
+     */
+    public function blockedTokens(int $siteId): array
+    {
+        $tokens = [];
+        foreach (Bots::LIST as $token => $bot) {
+            if (empty($bot['robotsOnly']) && $this->effective($siteId, $token)['block']) {
+                $tokens[] = $token;
+            }
+        }
+        return $tokens;
+    }
+
+    /**
+     * The 403 rules of a site as Apache, Nginx and Cloudflare configuration.
+     *
+     * When several sites share a server, the Apache and Cloudflare rules are limited to the host of the site. Sites
+     * on the same host (e.g. /de/) cannot be told apart that way; then the rule covers all of them.
+     *
+     * @return array{snippets:array<string,string>,sharedHost:bool}
+     */
+    public function serverRules(int $siteId): array
+    {
+        $sites = Craft::$app->getSites();
+        $site = $sites->getSiteById($siteId);
+        $host = $site ? $this->host($site) : null;
+
+        $sharedHost = false;
+        $hostFilter = null;
+        if ($host && count($sites->getAllSites()) > 1) {
+            foreach ($sites->getAllSites() as $other) {
+                if ($other->id !== $siteId && $this->host($other) === $host) {
+                    $sharedHost = true;
+                    break;
+                }
+            }
+            $hostFilter = $sharedHost ? null : $host;
+        }
+
+        $tokens = $this->blockedTokens($siteId);
+        $snippets = [];
+        foreach (ServerRules::FORMATS as $format) {
+            $snippets[$format] = ServerRules::build($format, $tokens, $site->handle ?? 'site', $hostFilter);
+        }
+        return ['snippets' => $snippets, 'sharedHost' => $sharedHost];
+    }
+
+    /**
+     * Host of a site. A relative base URL (e.g. `/de/`) lives on the host of the current request.
+     */
+    private function host(\craft\models\Site $site): ?string
+    {
+        $host = parse_url((string)$site->getBaseUrl(), PHP_URL_HOST);
+        if (!$host) {
+            $request = Craft::$app->getRequest();
+            $host = $request->getIsConsoleRequest() ? null : $request->getHostName();
+        }
+        return $host ? strtolower($host) : null;
     }
 
     // robots.txt

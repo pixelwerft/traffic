@@ -41,6 +41,7 @@ class RulesController extends Controller
             'rules' => $rules->forSite($site->id),
             'robots' => $rules->site($site->id),
             'preview' => $rules->robotsTxt($site->id),
+            'server' => $rules->serverRules($site->id),
             'staticFile' => $rules->staticRobotsFile(),
             'robotsUrl' => UrlHelper::siteUrl('robots.txt', null, null, $site->id),
             'bots' => Bots::LIST,

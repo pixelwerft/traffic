@@ -6,12 +6,12 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ### Before 1.0.0
 
-- [ ] Wait for Pixel & Tonic's answer on the editions (asked 2026-12-09, with the repository link)
+- [ ] Wait for the Plugin Store approval (editions Lite and Pro set up by Pixel & Tonic, 1.0.0 tagged 2026-12-09)
+- [ ] Test the Cloudflare expression of the server rules in a real zone (Apache and Nginx tested with real servers)
 - [ ] Check which GA4 Data API dimensions exist for downloads, screen resolutions and exit pages
 - [ ] Match GA4 page paths to element URLs (language prefixes, trailing slashes)
 - [ ] Test GA4 with a real property: overview, report, ranking presets (downloads: `fileName`, key events), sidebar block, AI referrals from GA4
 - [ ] Browser and OS logos: left out for now (trademarks of their owners). Decide whether to add neutral icons
-- [ ] Decide the release channel: Plugin Store at 1.0.0 or private first
 
 ### Deferred to 1.x
 
@@ -32,6 +32,7 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ## Done
 
+- [x] Server rules (Pro): the 403 rules as Apache, Nginx and Cloudflare configuration on the rules page
 - [x] Editions Lite (free) and Pro (USD 19, renewal USD 5 per year): `editions()`, Pro checks for AI control (rules page, robots.txt route, 403, `trafficAiRobots()`, «ignores robots.txt» flag) and for sites other than the primary one, Pro notes in Lite. Switching editions keeps the data
 - [x] Licence: Craft License (`LICENSE.md`, `"license": "proprietary"`, README)
 - [x] Screenshots for the store with made-up data: `docs/screenshots/` (dashboard, AI page, bot, AI rules, sidebar block)

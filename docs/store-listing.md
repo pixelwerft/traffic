@@ -29,6 +29,7 @@ from `composer.json`; descriptions and URLs are not synced again afterwards, so 
 | Colour schemes, navigation item on demand, permissions | ✓ | ✓ |
 | **Sites** | primary site | all sites (multi-site analytics) |
 | **AI control** – disallow per bot and category in robots.txt, 403, robots.txt served by the plugin | – | ✓ |
+| **Server rules** – the 403 rules for Apache, Nginx and Cloudflare, also for cached pages | – | ✓ |
 | Flag for bots that ignore robots.txt | – | ✓ |
 
 Lite counts AI requests on every site from the start, so the figures of the other sites are already there after an
@@ -61,6 +62,7 @@ what AI bots may do – per bot and per category, in robots.txt and with a 403.
 - **AI control** – disallow AI bots in robots.txt and block them with a 403, per bot and per category, per site.
   Refuse AI training without leaving Google or Apple search (`Google-Extended`, `Applebot-Extended`). Rules are kept in
   the database, so they can be changed on a live server.
+- **Block on the server** – the 403 rules as Apache, Nginx and Cloudflare configuration, so cached pages are covered too.
 - **robots.txt** served by the plugin, or the AI part in your own template with `{{ trafficAiRobots() }}`.
 - **Bots that ignore robots.txt** are flagged.
 - **Multi-site** – analytics and AI figures for every site of the installation.

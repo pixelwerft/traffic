@@ -118,4 +118,24 @@
 
   <h3>{{ 'Preview (saved state)'|t('traffic') }}</h3>
   <pre class="code" style="background: var(--gray-050); padding: 12px; border-radius: 4px; white-space: pre-wrap;">{{ preview ?: '(empty)' }}</pre>
+
+  <h2 style="margin-top: 28px;">{{ 'Block on the server'|t('traffic') }}</h2>
+  <p class="tr-note">{{ 'The 403 above works for requests that reach Craft. Pages from a static cache or a CDN never do. The same rules as web server or Cloudflare configuration also cover those and cost no PHP. Copy them again after changing the rules. Requests blocked there are not counted by Traffic.'|t('traffic') }}</p>
+  {% if not server.snippets.apache %}
+    <p class="light">{{ 'No bot is blocked with 403 on this site (saved state).'|t('traffic') }}</p>
+  {% else %}
+    {% if server.sharedHost %}
+      <p class="tr-callout tr-warning">{{ 'This site shares its host with another site, so the server cannot tell them apart. The rules below apply to every site on this host.'|t('traffic') }}</p>
+    {% endif %}
+    {% set serverInfo = {
+      apache: { label: 'Apache', help: 'In .htaccess in the web root (or the virtual host), above the rules of Craft.'|t('traffic') },
+      nginx: { label: 'Nginx', help: 'The map goes into the http block, the two lines into the server block of the site. Reload Nginx afterwards.'|t('traffic') },
+      cloudflare: { label: 'Cloudflare', help: 'Security → WAF → Custom rules → Create rule → Edit expression; action «Block».'|t('traffic') },
+    } %}
+    {% for format, snippet in server.snippets %}
+      <h3>{{ serverInfo[format].label }}</h3>
+      <p class="tr-note">{{ serverInfo[format].help }}</p>
+      <textarea class="text code fullwidth" rows="{{ min(snippet|split("\n")|length, 18) }}" readonly onclick="this.select()" aria-label="{{ serverInfo[format].label }}">{{ snippet }}</textarea>
+    {% endfor %}
+  {% endif %}
 {% endblock %}
