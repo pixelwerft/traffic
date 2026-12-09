@@ -6,7 +6,7 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ### Before 1.0.0
 
-- [ ] Ask Pixel & Tonic about the editions (their docs ask for it before adding editions)
+- [ ] Wait for Pixel & Tonic's answer on the editions (asked 2026-12-09, with the repository link)
 - [ ] Check which GA4 Data API dimensions exist for downloads, screen resolutions and exit pages
 - [ ] Match GA4 page paths to element URLs (language prefixes, trailing slashes)
 - [ ] Test GA4 with a real property: overview, report, ranking presets (downloads: `fileName`, key events), sidebar block, AI referrals from GA4
