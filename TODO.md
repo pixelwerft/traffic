@@ -4,9 +4,8 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ## Open
 
-### Before 1.0.0
+### Next
 
-- [ ] Wait for the Plugin Store approval (editions Lite and Pro set up by Pixel & Tonic, 1.0.0 tagged 2026-12-09)
 - [ ] Test the Cloudflare expression of the server rules in a real zone (Apache and Nginx tested with real servers)
 - [ ] Check which GA4 Data API dimensions exist for downloads, screen resolutions and exit pages
 - [ ] Match GA4 page paths to element URLs (language prefixes, trailing slashes)
@@ -33,6 +32,7 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ## Done
 
+- [x] Plugin Store approval: listed on plugins.craftcms.com/traffic with Lite and Pro (2026-12-10)
 - [x] Server rules (Pro): the 403 rules as Apache, Nginx and Cloudflare configuration on the rules page, with the state of the rules in each snippet and a warning for an outdated `web/.htaccess` (1.1.0)
 - [x] Editions Lite (free) and Pro (USD 19, renewal USD 5 per year): `editions()`, Pro checks for AI control (rules page, robots.txt route, 403, `trafficAiRobots()`, «ignores robots.txt» flag) and for sites other than the primary one, Pro notes in Lite. Switching editions keeps the data
 - [x] Licence: Craft License (`LICENSE.md`, `"license": "proprietary"`, README)
