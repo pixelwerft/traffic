@@ -90,6 +90,11 @@ Cloudflare WAF custom rule. Blocking there also covers pages from a static cache
 snippets are built from the saved rules, so copy them again after a change; requests blocked there are not counted by
 Traffic. `/robots.txt` stays open in all of them.
 
+Each snippet carries the state of the rules (e.g. `rules 24682573`): in its first line for Apache and Nginx, in the
+rule name for Cloudflare. Traffic reads `web/.htaccess` and warns on every control panel page when the block there no
+longer matches the rules. After saving changed 403 rules, the rules page reminds you to copy the snippets again – the
+plugin cannot see the Nginx or Cloudflare configuration.
+
 ### Limits
 
 - User agents can be faked. A bot that ignores robots.txt may also hide who it is.

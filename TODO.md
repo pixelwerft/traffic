@@ -32,7 +32,7 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 ## Done
 
-- [x] Server rules (Pro): the 403 rules as Apache, Nginx and Cloudflare configuration on the rules page
+- [x] Server rules (Pro): the 403 rules as Apache, Nginx and Cloudflare configuration on the rules page, with the state of the rules in each snippet and a warning for an outdated `web/.htaccess` (1.1.0)
 - [x] Editions Lite (free) and Pro (USD 19, renewal USD 5 per year): `editions()`, Pro checks for AI control (rules page, robots.txt route, 403, `trafficAiRobots()`, «ignores robots.txt» flag) and for sites other than the primary one, Pro notes in Lite. Switching editions keeps the data
 - [x] Licence: Craft License (`LICENSE.md`, `"license": "proprietary"`, README)
 - [x] Screenshots for the store with made-up data: `docs/screenshots/` (dashboard, AI page, bot, AI rules, sidebar block)

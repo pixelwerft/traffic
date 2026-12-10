@@ -64,7 +64,9 @@ class RulesController extends Controller
 
         $posted = (array)$this->request->getBodyParam('rules', []);
         $rules = Traffic::$plugin->rules;
+        $before = $rules->fingerprint($siteId);
         $rules->save($siteId, $this->collect($posted));
+        $changed = $rules->fingerprint($siteId) !== $before;
         $rules->saveSite(
             $siteId,
             (bool)$this->request->getBodyParam('serveRobots'),
@@ -72,7 +74,10 @@ class RulesController extends Controller
             trim((string)$this->request->getBodyParam('imprintUrl', '')),
         );
 
-        $this->setSuccessFlash(Traffic::t('AI rules saved.'));
+        // the server rules are copies: say so when the 403 rules changed
+        $this->setSuccessFlash($changed
+            ? Traffic::t('AI rules saved. The 403 rules changed – copy the server rules again where you use them.')
+            : Traffic::t('AI rules saved.'));
         return $this->redirectToPostedUrl();
     }
 

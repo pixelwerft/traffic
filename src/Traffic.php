@@ -10,6 +10,7 @@ use craft\elements\Category;
 use craft\elements\Entry;
 use craft\events\DefineHtmlEvent;
 use craft\base\Plugin;
+use craft\events\RegisterCpAlertsEvent;
 use craft\events\RegisterCpNavItemsEvent;
 use craft\events\RegisterUrlRulesEvent;
 use craft\events\RegisterUserPermissionsEvent;
@@ -25,7 +26,10 @@ use pixelwerft\traffic\widgets\OverviewWidget;
 use pixelwerft\traffic\widgets\RankedWidget;
 use pixelwerft\traffic\widgets\ReportWidget;
 use craft\events\RegisterComponentTypesEvent;
+use craft\helpers\Cp;
 use craft\helpers\FileHelper;
+use craft\helpers\Html;
+use craft\helpers\UrlHelper;
 use craft\services\Dashboard;
 use pixelwerft\traffic\sources\Ga4;
 use pixelwerft\traffic\sources\SourceInterface;
@@ -93,6 +97,7 @@ class Traffic extends Plugin
         if (Craft::$app->getRequest()->getIsCpRequest()) {
             // the plugin's templates are only used in the control panel
             $this->dropStaleCompiledTemplates();
+            $this->registerCpAlerts();
         }
 
         $this->registerPermissions();
@@ -262,6 +267,31 @@ class Traffic extends Plugin
      * Adds the item when the setting «Show in the navigation» is on – after the sections of the site and the other
      * plugins, before GraphQL, Utilities and Settings.
      */
+    /**
+     * Warns on every CP page when the Traffic block in web/.htaccess no longer matches the AI rules.
+     */
+    private function registerCpAlerts(): void
+    {
+        Event::on(Cp::class, Cp::EVENT_REGISTER_ALERTS, function(RegisterCpAlertsEvent $event) {
+            $user = Craft::$app->getUser();
+            if ($user->getIsGuest() || !$this->isPro() || !$user->checkPermission(self::PERMISSION_RULES)) {
+                return;
+            }
+            try {
+                $outdated = $this->rules->outdatedHtaccess();
+            } catch (\Throwable) {
+                // tables not there yet (plugin being installed or updated)
+                return;
+            }
+            if (!$outdated) {
+                return;
+            }
+            $event->alerts[] = Html::encode(self::t('The AI bot rules in .htaccess are out of date ({sites}).', [
+                'sites' => implode(', ', $outdated),
+            ])) . ' ' . Html::a(self::t('Copy them again'), UrlHelper::cpUrl('traffic/rules', ['site' => $outdated[0]]));
+        });
+    }
+
     private function registerNavItem(): void
     {
         Event::on(CpVariable::class, CpVariable::EVENT_REGISTER_CP_NAV_ITEMS, function(RegisterCpNavItemsEvent $event) {

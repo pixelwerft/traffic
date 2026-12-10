@@ -18,6 +18,31 @@ final class ServerRules
     public const FORMATS = [self::APACHE, self::NGINX, self::CLOUDFLARE];
 
     /**
+     * Header line of the Apache and Nginx snippets. It names the site and the state of its rules, so the plugin can
+     * tell whether a copy in .htaccess is out of date.
+     */
+    public const HEADER_PATTERN = '/^# Traffic: AI bots blocked with 403 \(([^,)]+)(?:, rules ([0-9a-f]{8}))?\)\s*$/m';
+
+    /**
+     * Short hash of what the snippets block: the tokens and the host condition. Changes whenever the 403 rules do.
+     *
+     * @param string[] $tokens
+     */
+    public static function fingerprint(array $tokens, ?string $host): string
+    {
+        sort($tokens);
+        return substr(sha1(implode(',', $tokens) . '|' . $host), 0, 8);
+    }
+
+    /**
+     * Name for the Cloudflare rule: expressions cannot hold comments, so the state goes into the name.
+     */
+    public static function ruleName(string $siteHandle, string $fingerprint): string
+    {
+        return "Traffic AI bots $siteHandle $fingerprint";
+    }
+
+    /**
      * @param string[] $tokens user agent tokens to block
      * @param string|null $host limit the rule to this host (when several sites share one server), or null
      */
@@ -26,9 +51,10 @@ final class ServerRules
         if (!$tokens) {
             return '';
         }
+        $header = sprintf('# Traffic: AI bots blocked with 403 (%s, rules %s)', $siteHandle, self::fingerprint($tokens, $host));
         return match ($format) {
-            self::APACHE => self::apache($tokens, $siteHandle, $host),
-            self::NGINX => self::nginx($tokens, $siteHandle),
+            self::APACHE => self::apache($tokens, $header, $host),
+            self::NGINX => self::nginx($tokens, $header, $siteHandle),
             self::CLOUDFLARE => self::cloudflare($tokens, $host),
             default => throw new \InvalidArgumentException("Unknown format $format"),
         };
@@ -37,10 +63,10 @@ final class ServerRules
     /**
      * .htaccess or the virtual host, before Craft's own rewrite rules.
      */
-    private static function apache(array $tokens, string $siteHandle, ?string $host): string
+    private static function apache(array $tokens, string $header, ?string $host): string
     {
         $lines = [
-            "# Traffic: AI bots blocked with 403 ($siteHandle)",
+            $header,
             '<IfModule mod_rewrite.c>',
             '    RewriteEngine On',
         ];
@@ -58,11 +84,11 @@ final class ServerRules
      * A map in the http block and three lines in the server block of the site. The server block already stands for
      * one host, so no host condition is needed.
      */
-    private static function nginx(array $tokens, string $siteHandle): string
+    private static function nginx(array $tokens, string $header, string $siteHandle): string
     {
         $var = '$traffic_ai_' . preg_replace('/[^a-z0-9_]/', '_', strtolower($siteHandle));
         return implode("\n", [
-            "# Traffic: AI bots blocked with 403 ($siteHandle)",
+            $header,
             '# 1. In the http block:',
             "map \$http_user_agent $var {",
             '    default 0;',

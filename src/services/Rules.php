@@ -21,6 +21,7 @@ use yii\base\Component;
 class Rules extends Component
 {
     private const CACHE_ROBOTS_SITES = 'traffic:robots-sites';
+    private const CACHE_HTACCESS = 'traffic:htaccess-state';
 
     /** @var array<int,array<string,array{robots:?bool,block:?bool}>> */
     private array $memo = [];
@@ -86,6 +87,7 @@ class Rules extends Component
             throw $e;
         }
         unset($this->memo[$siteId]);
+        Craft::$app->getCache()->delete(self::CACHE_HTACCESS);
     }
 
     /**
@@ -110,43 +112,118 @@ class Rules extends Component
      * When several sites share a server, the Apache and Cloudflare rules are limited to the host of the site. Sites
      * on the same host (e.g. /de/) cannot be told apart that way; then the rule covers all of them.
      *
-     * @return array{snippets:array<string,string>,sharedHost:bool}
+     * @return array{snippets:array<string,string>,sharedHost:bool,fingerprint:string,ruleName:string,htaccess:?string}
      */
     public function serverRules(int $siteId): array
     {
-        $sites = Craft::$app->getSites();
-        $site = $sites->getSiteById($siteId);
-        $host = $site ? $this->host($site) : null;
-
-        $sharedHost = false;
-        $hostFilter = null;
-        if ($host && count($sites->getAllSites()) > 1) {
-            foreach ($sites->getAllSites() as $other) {
-                if ($other->id !== $siteId && $this->host($other) === $host) {
-                    $sharedHost = true;
-                    break;
-                }
-            }
-            $hostFilter = $sharedHost ? null : $host;
-        }
-
+        $site = Craft::$app->getSites()->getSiteById($siteId);
+        $handle = $site->handle ?? 'site';
+        [$hostFilter, $sharedHost] = $this->hostFilter($siteId);
         $tokens = $this->blockedTokens($siteId);
+        $fingerprint = ServerRules::fingerprint($tokens, $hostFilter);
+
         $snippets = [];
         foreach (ServerRules::FORMATS as $format) {
-            $snippets[$format] = ServerRules::build($format, $tokens, $site->handle ?? 'site', $hostFilter);
+            $snippets[$format] = ServerRules::build($format, $tokens, $handle, $hostFilter);
         }
-        return ['snippets' => $snippets, 'sharedHost' => $sharedHost];
+        return [
+            'snippets' => $snippets,
+            'sharedHost' => $sharedHost,
+            'fingerprint' => $fingerprint,
+            'ruleName' => ServerRules::ruleName($handle, $fingerprint),
+            'htaccess' => $this->htaccessState()[$handle] ?? null,
+        ];
     }
 
     /**
-     * Host of a site. A relative base URL (e.g. `/de/`) lives on the host of the current request.
+     * State of the current 403 rules of a site, as written into the header of its snippets.
+     */
+    public function fingerprint(int $siteId): string
+    {
+        return ServerRules::fingerprint($this->blockedTokens($siteId), $this->hostFilter($siteId)[0]);
+    }
+
+    /**
+     * Host condition for the server rules of a site, and whether the site shares its host with another site.
+     *
+     * @return array{0:?string,1:bool}
+     */
+    private function hostFilter(int $siteId): array
+    {
+        $sites = Craft::$app->getSites();
+        $all = $sites->getAllSites();
+        $site = $sites->getSiteById($siteId);
+        $host = $site ? $this->host($site) : null;
+        if (!$host || count($all) < 2) {
+            return [null, false];
+        }
+        foreach ($all as $other) {
+            if ($other->id !== $siteId && $this->host($other) === $host) {
+                return [null, true];
+            }
+        }
+        return [$host, false];
+    }
+
+    // .htaccess check
+    // -------------------------------------------------------------------------
+
+    /**
+     * Traffic blocks found in web/.htaccess, by site handle: 'current' or 'outdated' (written for other rules, or for
+     * rules without any 403 left). Apache only: the plugin cannot see the Nginx or Cloudflare configuration.
+     *
+     * Cached until .htaccess or the rules change.
+     *
+     * @return array<string,string>
+     */
+    public function htaccessState(): array
+    {
+        $file = Craft::getAlias('@webroot/.htaccess', false);
+        if (!$file || !is_file($file)) {
+            return [];
+        }
+        $mtime = (int)filemtime($file);
+        $cache = Craft::$app->getCache();
+        $cached = $cache->get(self::CACHE_HTACCESS);
+        if (is_array($cached) && ($cached['mtime'] ?? null) === $mtime) {
+            return $cached['state'];
+        }
+
+        $state = [];
+        if (preg_match_all(ServerRules::HEADER_PATTERN, (string)file_get_contents($file), $matches, PREG_SET_ORDER)) {
+            $sites = Craft::$app->getSites();
+            foreach ($matches as $m) {
+                $site = $sites->getSiteByHandle($m[1]);
+                if (!$site) {
+                    continue;
+                }
+                $current = ($m[2] ?? '') === $this->fingerprint($site->id) && $this->blockedTokens($site->id);
+                $state[$site->handle] = $current ? 'current' : 'outdated';
+            }
+        }
+        $cache->set(self::CACHE_HTACCESS, ['mtime' => $mtime, 'state' => $state]);
+        return $state;
+    }
+
+    /**
+     * Handles of the sites whose block in .htaccess no longer matches their rules.
+     *
+     * @return string[]
+     */
+    public function outdatedHtaccess(): array
+    {
+        return array_keys(array_filter($this->htaccessState(), fn($s) => $s === 'outdated'));
+    }
+
+    /**
+     * Host of a site. A relative base URL (e.g. `/de/`) lives on the host of the primary site. Independent of the
+     * current request, so the state of the rules is the same in the control panel and on the console.
      */
     private function host(\craft\models\Site $site): ?string
     {
         $host = parse_url((string)$site->getBaseUrl(), PHP_URL_HOST);
-        if (!$host) {
-            $request = Craft::$app->getRequest();
-            $host = $request->getIsConsoleRequest() ? null : $request->getHostName();
+        if (!$host && !$site->primary) {
+            $host = parse_url((string)Craft::$app->getSites()->getPrimarySite()->getBaseUrl(), PHP_URL_HOST);
         }
         return $host ? strtolower($host) : null;
     }

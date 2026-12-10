@@ -4,11 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 1.1.0 - 2026-12-10
 
 ### Added
 - Pro: the 403 rules of a site as Apache, Nginx and Cloudflare configuration on the rules page, to block AI bots in
   front of Craft – also for pages from a static cache or a CDN.
+- The snippets carry the state of the rules. A control panel alert warns when the block in `web/.htaccess` is out of
+  date, and saving changed 403 rules reminds you to copy the snippets again.
 
 ## 1.0.0 - 2026-12-09
 
