@@ -17,6 +17,7 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 
 - [ ] Fourth category «SEO bots» (AhrefsBot, SemrushBot, MJ12bot, DotBot, BLEXBot, PetalBot, DataForSeoBot, rogerbot): same detection, counting, robots.txt and 403 as the AI bots
 - [ ] Legal text suggestions (on branch `feature/legal-texts`): merge when wanted, legal review of de, fr, it, en before release
+- [ ] GA4 connection with «Sign in with Google» through a central pixelwerft app and relay: see `docs/ga4-oauth-concept.md`. Decide after watching support requests
 - [ ] Realtime widget: active users plus top pages, countries and devices of the last 30 minutes
 - [ ] Country drilldown (country → cities and regions)
 - [ ] Exit pages, if the GA4 Data API offers a dimension
