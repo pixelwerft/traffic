@@ -46,6 +46,8 @@ class RulesController extends Controller
             'robotsUrl' => UrlHelper::siteUrl('robots.txt', null, null, $site->id),
             'bots' => Bots::LIST,
             'categories' => Bots::CATEGORIES,
+            'catLabels' => Bots::labels(),
+            'catInfo' => Bots::descriptions(),
             'controlOn' => Traffic::$plugin->getSettings()->aiControl,
         ]);
     }

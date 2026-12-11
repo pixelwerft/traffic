@@ -19,6 +19,15 @@
 .tr-days i.training { background: #7c3aed; }
 .tr-days i.search { background: #14b8a6; }
 .tr-days i.user { background: #f59e0b; }
+.tr-hour-axis { display: flex; gap: 2px; font-size: 11px; color: var(--gray-550); }
+.tr-hour-axis span { flex: 1; min-width: 2px; }
+.tr-hours-wrap { padding-left: 42px; }
+.tr-heat { border-collapse: separate; border-spacing: 2px; width: calc(100% + 4px); margin: 0 -2px; table-layout: fixed; }
+.tr-heat th { width: 38px; font-weight: normal; font-size: 11px; color: var(--gray-550); text-align: left; }
+.tr-heat td { height: 18px; background: var(--gray-050); border-radius: 2px; }
+.tr-heat .tr-heat-axis td { background: none; height: auto; font-size: 11px; color: var(--gray-550); white-space: nowrap; }
+.tr-help { cursor: help; text-decoration: underline dotted var(--gray-300); text-underline-offset: 3px; }
+.tr-pill[title] { cursor: help; }
 .tr-legend { display: flex; gap: 14px; font-size: 12px; color: var(--gray-550); }
 .tr-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
 .tr-pill { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 11px; background: var(--gray-100); }

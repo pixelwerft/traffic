@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+- Time of day on the «AI» page and the page of each bot: requests per hour of the day by category, and a grid of
+  weekday and hour. AI bots are now also counted per hour (from this version on, without pages).
+- Rhythm per bot: regular around the same hour, all day long, or now and then – with the number of days it came. The
+  page of a bot also shows its last request.
+- The «AI» page splits the requests into automated ones (training, AI search) and ones triggered by people asking a
+  chatbot (live fetch).
+
+### Changed
+- Hovering over a category (training, AI search, live fetch) explains what it means, on the «AI» page, the page of a
+  bot and the rules page.
+
 ## 1.1.1 - 2026-12-11
 
 ### Changed

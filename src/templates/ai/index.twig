@@ -1,15 +1,10 @@
-{# What AI bots read and how many visitors AI services send: totals, a bar per day, per bot, top pages, status codes,
-   referrals. All from daily counters, no IP addresses. #}
+{# What AI bots read and how many visitors AI services send: totals, a bar per day, the time of day, per bot, top
+   pages, status codes, referrals. From daily and hourly counters, no IP addresses. #}
 {% extends '_layouts/cp' %}
 
 {% set title = 'AI'|t('traffic') %}
 {% set selectedSubnavItem = 'ai' %}
 {% set siteParam = site ? site.handle : 'all' %}
-{% set catLabels = {
-  training: 'Training'|t('traffic'),
-  search: 'AI search'|t('traffic'),
-  user: 'Live fetch'|t('traffic'),
-} %}
 
 {% block content %}
   {% include 'traffic/_includes/styles' %}
@@ -31,7 +26,7 @@
     {% for cat in categories %}
       <div class="tr-card">
         <div class="tr-figure">{{ (byCat[cat].hits ?? 0)|number }}</div>
-        <div class="tr-label">{{ catLabels[cat] }}</div>
+        <div class="tr-label"><span class="tr-help" title="{{ catInfo[cat] }}">{{ catLabels[cat] }}</span></div>
       </div>
     {% endfor %}
     <div class="tr-card">
@@ -46,6 +41,14 @@
       </div>
     {% endif %}
   </div>
+
+  {% if report.total %}
+    {% set people = byCat.user.hits ?? 0 %}
+    <p class="tr-note" style="margin-top: -12px;">
+      <span class="tr-help" title="{{ 'Training and AI search: crawlers that come on their own schedule.'|t('traffic') }}">{{ '{n} automated'|t('traffic', { n: (report.total - people)|number }) }}</span>
+      · <span class="tr-help" title="{{ catInfo.user }}">{{ '{n} triggered by people asking a chatbot'|t('traffic', { n: people|number }) }}</span>
+    </p>
+  {% endif %}
 
   {% if pro and report.disallowedBots|length %}
     <div class="tr-callout tr-warning" role="note">
@@ -69,8 +72,11 @@
     {% endfor %}
   </div>
   <div class="tr-legend">
-    {% for cat in categories %}<span><i style="background: {{ {training: '#7c3aed', search: '#14b8a6', user: '#f59e0b'}[cat] }}"></i>{{ catLabels[cat] }}</span>{% endfor %}
+    {% for cat in categories %}<span class="tr-help" title="{{ catInfo[cat] }}"><i style="background: {{ {training: '#7c3aed', search: '#14b8a6', user: '#f59e0b'}[cat] }}"></i>{{ catLabels[cat] }}</span>{% endfor %}
   </div>
+
+  <h2 style="margin-top: 28px;">{{ 'Time of day'|t('traffic') }}</h2>
+  {% include 'traffic/_includes/hours' %}
 
   <div class="tr-grid" style="margin-top: 28px;">
     <section>
@@ -86,9 +92,10 @@
           {% for b in report.byBot %}
             <tr>
               <td class="nowrap"><a href="{{ url('traffic/ai/bot/' ~ b.agent, { site: siteParam, days: days }) }}">{{ b.agent }}</a><br><span class="light smalltext">{{ bots[b.agent].vendor ?? '' }}</span></td>
-              <td><span class="tr-pill {{ b.category }}">{{ catLabels[b.category] ?? b.category }}</span>
+              <td><span class="tr-pill {{ b.category }}" title="{{ catInfo[b.category] ?? '' }}">{{ catLabels[b.category] ?? b.category }}</span>
                 {% if b.blocked %}<span class="tr-pill alert">{{ 'blocked'|t('traffic') }}</span>{% endif %}
-                {% if pro and b.disallowed %}<span class="tr-pill alert">{{ 'ignores robots.txt'|t('traffic') }}</span>{% endif %}</td>
+                {% if pro and b.disallowed %}<span class="tr-pill alert">{{ 'ignores robots.txt'|t('traffic') }}</span>{% endif %}
+                {% if rhythm[b.agent] is defined %}<br><span class="light smalltext">{% include 'traffic/_includes/rhythm' with { r: rhythm[b.agent] } only %}</span>{% endif %}</td>
               <td class="tr-num">{{ b.hits|number }}</td>
               <td class="tr-num">{{ b.pages|number }}</td>
               <td style="width: 25%"><div class="tr-bar {{ b.category }}"><span style="width: {{ (b.hits / top * 100)|round(1) }}%"></span></div></td>

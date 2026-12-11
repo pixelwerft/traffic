@@ -6,17 +6,6 @@
 {% set title = 'AI rules'|t('traffic') %}
 {% set selectedSubnavItem = 'rules' %}
 {% set fullPageForm = true %}
-{% set catLabels = {
-  training: 'Training'|t('traffic'),
-  search: 'AI search'|t('traffic'),
-  user: 'Live fetch'|t('traffic'),
-} %}
-{% set catInfo = {
-  training: 'Collects pages to train AI models.'|t('traffic'),
-  search: 'Builds the index that AI answers are based on. Blocking it keeps the site out of those answers.'|t('traffic'),
-  user: 'Fetches a page right now because someone asked a chatbot about it.'|t('traffic'),
-} %}
-
 {% block actionButton %}
   <button type="submit" class="btn submit">{{ 'Save'|t('app') }}</button>
 {% endblock %}
@@ -78,7 +67,7 @@
       {% set own = rules[key] ?? { robots: null, block: null } %}
       <tr>
         <td><code>{{ token }}</code><br><span class="light smalltext">{{ bot.vendor }}{% if bot.robotsOnly ?? false %} · {{ 'only in robots.txt: refuses training, search stays'|t('traffic') }}{% endif %}</span></td>
-        <td><span class="tr-pill {{ bot.category }}">{{ catLabels[bot.category] }}</span></td>
+        <td><span class="tr-pill {{ bot.category }}" title="{{ catInfo[bot.category] }}">{{ catLabels[bot.category] }}</span></td>
         <td>{{ forms.select({ name: 'rules[' ~ key ~ '][robots]', options: triOptions, value: own.robots is same as(true) ? 'on' : (own.robots is same as(false) ? 'off' : '') }) }}</td>
         <td>{% if not (bot.robotsOnly ?? false) %}{{ forms.select({ name: 'rules[' ~ key ~ '][block]', options: triOptions, value: own.block is same as(true) ? 'on' : (own.block is same as(false) ? 'off' : '') }) }}{% else %}<span class="light">–</span>{% endif %}</td>
       </tr>

@@ -57,15 +57,25 @@ Reports are cached (one hour by default).
 ## AI watch
 
 - **AI bots** are recognised by their user agent, in three categories:
-  - **Training** – collects pages to train models (GPTBot, ClaudeBot, CCBot, Bytespider, Meta-ExternalAgent, …)
-  - **AI search** – builds the index AI answers are based on (OAI-SearchBot, Claude-SearchBot, PerplexityBot, …)
-  - **Live fetch** – fetches a page because someone asked a chatbot about it (ChatGPT-User, Claude-User, Perplexity-User, …)
+  - **Training** – automated: collects pages to train models (GPTBot, ClaudeBot, CCBot, Bytespider,
+    Meta-ExternalAgent, …)
+  - **AI search** – automated: builds the index AI answers are based on (OAI-SearchBot, Claude-SearchBot,
+    PerplexityBot, …)
+  - **Live fetch** – triggered by a person: fetches a page because someone asked a chatbot about it (ChatGPT-User,
+    Claude-User, Perplexity-User, …)
+
+  Hovering over a category explains it.
 - **Visits referred by AI services** are recognised by the Referer header or `utm_source` (chatgpt.com, perplexity.ai,
   claude.ai, gemini.google.com, copilot.microsoft.com and others).
-- Everything is stored as **daily counters** per site, bot, page and status code. No IP addresses, no cookies, no
-  personal data.
-- The **«AI» page** shows the requests per day and category, every bot with the pages it read, the most read pages, the
-  status codes bots get (e.g. 404s) and the visits from AI services with their landing pages.
+- Everything is stored as **daily counters** per site, bot, page and status code, and as **hourly counters** per site
+  and bot (without pages). No IP addresses, no cookies, no personal data.
+- The **«AI» page** shows the requests per day and category, the split into automated requests and requests triggered
+  by people, the **time of day** (a bar per hour and a grid of weekday and hour), every bot with its rhythm, the most
+  read pages, the status codes bots get (e.g. 404s) and the visits from AI services with their landing pages.
+- The **rhythm** of a bot says whether it comes regularly around the same hour («Regular, mostly 04:00–05:00 – on 27 of
+  30 days»), all day long or now and then. The page of a bot shows its time of day, rhythm, last request and the
+  pages it read.
+- Hours are counted from version 1.2.0 on; earlier requests are counted per day only.
 
 ## AI rules (Pro)
 

@@ -100,7 +100,8 @@ class Watch extends Component
     public function record(int $siteId, string $kind, string $category, string $agent, string $path, int $statusCode, bool $disallowed, bool $blocked): void
     {
         try {
-            $date = (new DateTime('now', new \DateTimeZone(Craft::$app->getTimeZone())))->format('Y-m-d');
+            $now = new DateTime('now', new \DateTimeZone(Craft::$app->getTimeZone()));
+            $date = $now->format('Y-m-d');
             Db::upsert(Install::DAILY, [
                 'date' => $date,
                 'siteId' => $siteId,
@@ -119,6 +120,20 @@ class Watch extends Component
                 'disallowedHits' => new Expression(Install::DAILY . '.[[disallowedHits]] + ' . (int)$disallowed),
                 'blockedHits' => new Expression(Install::DAILY . '.[[blockedHits]] + ' . (int)$blocked),
             ]);
+            if ($kind === self::KIND_CRAWLER) {
+                Db::upsert(Install::HOURLY, [
+                    'date' => $date,
+                    'hour' => (int)$now->format('G'),
+                    'siteId' => $siteId,
+                    'category' => $category,
+                    'agent' => mb_substr($agent, 0, 64),
+                    'hits' => 1,
+                    'blockedHits' => (int)$blocked,
+                ], [
+                    'hits' => new Expression(Install::HOURLY . '.[[hits]] + 1'),
+                    'blockedHits' => new Expression(Install::HOURLY . '.[[blockedHits]] + ' . (int)$blocked),
+                ]);
+            }
         } catch (\Throwable $e) {
             Craft::warning('Could not count an AI request: ' . $e->getMessage(), __METHOD__);
         }
@@ -239,6 +254,139 @@ class Watch extends Component
         }
         usort($services, fn($a, $b) => $b['sessions'] <=> $a['sessions']);
         return $services;
+    }
+
+    /**
+     * When AI bots come: requests per hour of the day (by category) and per weekday and hour, for one site (or all) and
+     * a date range, optionally for one bot. Hours in the system time zone. `since` is the first day with hourly
+     * counters (null: none yet) – they start with version 1.2.0, earlier days are counted per day only.
+     *
+     * @return array{hours:array<int,array<string,int>>,week:array<int,array<int,int>>,max:int,weekMax:int,total:int,peak:?int,since:?string}
+     */
+    public function hours(?int $siteId, string $from, string $to, ?string $agent = null): array
+    {
+        $rows = (new Query())
+            ->from(Install::HOURLY)
+            ->select(['date', 'hour', 'category', 'hits' => 'SUM([[hits]])'])
+            ->where(['between', 'date', $from, $to])
+            ->andFilterWhere(['siteId' => $siteId, 'agent' => $agent])
+            ->groupBy(['date', 'hour', 'category'])
+            ->all();
+
+        $hours = array_fill(0, 24, array_fill_keys(Bots::CATEGORIES, 0) + ['total' => 0]);
+        $week = array_fill(1, 7, array_fill(0, 24, 0));
+        foreach ($rows as $row) {
+            $hour = (int)$row['hour'];
+            $hits = (int)$row['hits'];
+            if (isset($hours[$hour][$row['category']])) {
+                $hours[$hour][$row['category']] += $hits;
+            }
+            $hours[$hour]['total'] += $hits;
+            $weekday = (int)(new DateTime(substr((string)$row['date'], 0, 10)))->format('N');
+            $week[$weekday][$hour] += $hits;
+        }
+
+        $totals = array_column($hours, 'total');
+        $max = max($totals);
+        $since = (new Query())
+            ->from(Install::HOURLY)
+            ->andFilterWhere(['siteId' => $siteId])
+            ->min('[[date]]');
+
+        return [
+            'hours' => $hours,
+            'week' => $week,
+            'max' => $max,
+            'weekMax' => max(array_map('max', $week)),
+            'total' => array_sum($totals),
+            'peak' => $max > 0 ? array_search($max, $totals, true) : null,
+            'since' => $since ? substr((string)$since, 0, 10) : null,
+        ];
+    }
+
+    /**
+     * The rhythm of each bot in a range, from the hourly counters: whether it comes regularly around the same hour, all
+     * day long, or now and then.
+     *
+     * - `regular`: on at least half of the days, and on most of those days within the same three hours
+     * - `allDay`: on average twelve or more different hours a day
+     * - `irregular`: anything else with at least three days
+     * - `few`: fewer than three days – too little to say
+     *
+     * @return array<string,array{type:string,days:int,of:int,hour:?int}> by bot
+     */
+    public function rhythm(?int $siteId, string $from, string $to, ?string $agent = null): array
+    {
+        $since = (new Query())->from(Install::HOURLY)->andFilterWhere(['siteId' => $siteId])->min('[[date]]');
+        if (!$since) {
+            return [];
+        }
+        $start = max($from, substr((string)$since, 0, 10));
+        $of = (int)(new DateTime($start))->diff(new DateTime($to))->days + 1;
+
+        $rows = (new Query())
+            ->from(Install::HOURLY)
+            ->select(['agent', 'date', 'hour'])
+            ->where(['between', 'date', $start, $to])
+            ->andFilterWhere(['siteId' => $siteId, 'agent' => $agent])
+            ->groupBy(['agent', 'date', 'hour'])
+            ->all();
+
+        // per bot: the hours of each day
+        $byBot = [];
+        foreach ($rows as $row) {
+            $byBot[$row['agent']][substr((string)$row['date'], 0, 10)][(int)$row['hour']] = true;
+        }
+
+        $result = [];
+        foreach ($byBot as $bot => $days) {
+            $active = count($days);
+            $type = 'few';
+            $peak = null;
+            if ($active >= 3) {
+                $hoursPerDay = array_sum(array_map('count', $days)) / $active;
+                // the hour on whose window (one hour before and after) most days fall
+                $best = 0;
+                for ($h = 0; $h < 24; $h++) {
+                    $window = [($h + 23) % 24, $h, ($h + 1) % 24];
+                    $n = count(array_filter($days, fn($hours) => array_intersect_key($hours, array_flip($window)) !== []));
+                    // prefer the hour that itself has the most days
+                    $own = count(array_filter($days, fn($hours) => isset($hours[$h])));
+                    if ($n > $best || ($n === $best && $peak !== null && $own > count(array_filter($days, fn($hours) => isset($hours[$peak]))))) {
+                        $best = $n;
+                        $peak = $h;
+                    }
+                }
+                if ($hoursPerDay >= 12) {
+                    $type = 'allDay';
+                    $peak = null;
+                } elseif ($active / $of >= 0.5 && $best / $active >= 0.6) {
+                    $type = 'regular';
+                } else {
+                    $type = 'irregular';
+                    $peak = null;
+                }
+            }
+            $result[$bot] = ['type' => $type, 'days' => $active, 'of' => $of, 'hour' => $peak];
+        }
+        return $result;
+    }
+
+    /**
+     * Day and hour of the last request of a bot (from the hourly counters), or null.
+     *
+     * @return array{date:string,hour:int}|null
+     */
+    public function lastSeen(?int $siteId, string $agent): ?array
+    {
+        $row = (new Query())
+            ->from(Install::HOURLY)
+            ->select(['date', 'hour'])
+            ->where(['agent' => $agent])
+            ->andFilterWhere(['siteId' => $siteId])
+            ->orderBy(['date' => SORT_DESC, 'hour' => SORT_DESC])
+            ->one();
+        return $row ? ['date' => substr((string)$row['date'], 0, 10), 'hour' => (int)$row['hour']] : null;
     }
 
     /**

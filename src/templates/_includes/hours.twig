@@ -1,0 +1,50 @@
+{# When AI bots come: a bar per hour of the day (stacked by category) and a grid of weekday and hour.
+   Expects `hours` (Watch::hours()), `categories`, `catLabels`, `timeZone` and `from`. #}
+{% set locale = craft.app.formattingLocale %}
+{% macro span(h) %}{{ '%02d:00–%02d:00'|format(h, h + 1) }}{% endmacro %}
+{% import _self as m %}
+
+{% if hours.total %}
+  <p class="tr-note">
+    {{ 'Most requests between {span}.'|t('traffic', { span: m.span(hours.peak) }) }}
+    {{ 'Times in the time zone {tz}.'|t('traffic', { tz: timeZone }) }}
+  </p>
+  <div class="tr-hours-wrap">
+  <div class="tr-days tr-hours" role="img" aria-label="{{ 'Requests of AI bots per hour of the day'|t('traffic') }}">
+    {% for h, d in hours.hours %}
+      <div class="tr-day" title="{{ m.span(h) }}: {{ d.total|number }}">
+        {% for cat in categories %}
+          {% if d[cat] %}<i class="{{ cat }}" style="height: {{ (d[cat] / hours.max * 100)|round(2) }}%"></i>{% endif %}
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="tr-hour-axis" aria-hidden="true">
+    {% for h in 0..23 %}<span>{{ h % 3 == 0 ? '%02d'|format(h) }}</span>{% endfor %}
+  </div>
+  </div>
+
+  <h3 style="margin-top: 18px;">{{ 'Weekday and hour'|t('traffic') }}</h3>
+  <table class="tr-heat" aria-label="{{ 'Requests of AI bots per weekday and hour'|t('traffic') }}">
+    <tbody>
+    {% for wd, row in hours.week %}
+      {% set dayName = locale.getWeekDayName(wd % 7, 'short') %}
+      <tr>
+        <th scope="row">{{ dayName }}</th>
+        {% for h, v in row %}
+          {% set a = v ? (0.12 + 0.88 * v / hours.weekMax)|round(2) : 0 %}
+          <td title="{{ dayName }} {{ m.span(h) }}: {{ v|number }}" {% if v %}style="background: rgba(37, 99, 235, {{ a }});"{% endif %}></td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    <tr class="tr-heat-axis" aria-hidden="true"><th></th>{% for h in range(0, 21, 3) %}<td colspan="3">{{ '%02d'|format(h) }}</td>{% endfor %}</tr>
+    </tbody>
+  </table>
+{% else %}
+  <p class="light">{{ 'No requests counted by hour in this period.'|t('traffic') }}</p>
+{% endif %}
+{% if hours.since is null or hours.since > from %}
+  <p class="tr-note smalltext">{{ hours.since
+    ? 'Counted by hour since {date}. Earlier requests are counted per day only.'|t('traffic', { date: hours.since|date('short') })
+    : 'Requests are counted by hour from version 1.2.0 on. Earlier requests are counted per day only.'|t('traffic') }}</p>
+{% endif %}

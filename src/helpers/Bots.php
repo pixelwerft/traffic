@@ -2,6 +2,8 @@
 
 namespace pixelwerft\traffic\helpers;
 
+use pixelwerft\traffic\Traffic;
+
 /**
  * The AI bots the plugin knows, by the token in their user agent.
  *
@@ -22,6 +24,34 @@ final class Bots
     public const SEARCH = 'search';
     public const USER = 'user';
     public const CATEGORIES = [self::TRAINING, self::SEARCH, self::USER];
+
+    /**
+     * Names of the categories, translated.
+     *
+     * @return array<string,string>
+     */
+    public static function labels(): array
+    {
+        return [
+            self::TRAINING => Traffic::t('Training'),
+            self::SEARCH => Traffic::t('AI search'),
+            self::USER => Traffic::t('Live fetch'),
+        ];
+    }
+
+    /**
+     * What a category means, for the hover text wherever a category is shown.
+     *
+     * @return array<string,string>
+     */
+    public static function descriptions(): array
+    {
+        return [
+            self::TRAINING => Traffic::t('Automated. Collects pages to train AI models. The content goes into future versions of the model, the site gets no visitors in return. For example GPTBot, ClaudeBot, CCBot.'),
+            self::SEARCH => Traffic::t('Automated. Builds the index that AI answers are based on (ChatGPT search, Perplexity, Claude). Blocking it keeps the site out of those answers and their links. For example OAI-SearchBot, PerplexityBot.'),
+            self::USER => Traffic::t('Triggered by a person. Fetches a page right now because someone asked a chatbot about it or gave it the link. Comes one page at a time, when people ask. For example ChatGPT-User, Claude-User.'),
+        ];
+    }
 
     /**
      * @var array<string,array{vendor:string,category:string,robotsOnly?:bool}>

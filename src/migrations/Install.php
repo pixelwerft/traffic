@@ -6,16 +6,18 @@ use craft\db\Migration;
 use craft\db\Table;
 
 /**
- * Three tables:
+ * Four tables:
  *
  * - `traffic_ai_daily`: one row per day, site and combination of kind, category, agent, path and status code, with
  *   counters. No IP addresses, no user agents beyond the name of the bot, no cookies.
+ * - `traffic_ai_hourly`: requests of AI bots per hour, site and bot, without paths – for the time of day.
  * - `traffic_ai_rules`: the AI rules per site (robots.txt and 403, per category and per bot).
  * - `traffic_sites`: per site, whether the plugin serves robots.txt and the text it starts with.
  */
 class Install extends Migration
 {
     public const DAILY = '{{%traffic_ai_daily}}';
+    public const HOURLY = '{{%traffic_ai_hourly}}';
     public const RULES = '{{%traffic_ai_rules}}';
     public const SITES = '{{%traffic_sites}}';
 
@@ -42,6 +44,8 @@ class Install extends Migration
         $this->createIndex(null, self::DAILY, ['siteId', 'date']);
         $this->createIndex(null, self::DAILY, ['siteId', 'path']);
         $this->addForeignKey(null, self::DAILY, ['siteId'], Table::SITES, ['id'], 'CASCADE');
+
+        self::createHourly($this);
 
         $this->createTable(self::RULES, [
             'id' => $this->primaryKey(),
@@ -73,8 +77,32 @@ class Install extends Migration
         return true;
     }
 
+    /**
+     * Shared with the migration that adds the table to existing installs.
+     */
+    public static function createHourly(Migration $migration): void
+    {
+        $migration->createTable(self::HOURLY, [
+            'id' => $migration->primaryKey(),
+            'date' => $migration->date()->notNull(),
+            'hour' => $migration->smallInteger()->notNull(),
+            'siteId' => $migration->integer()->notNull(),
+            'category' => $migration->string(16)->notNull(),
+            'agent' => $migration->string(64)->notNull(),
+            'hits' => $migration->integer()->notNull()->defaultValue(0),
+            'blockedHits' => $migration->integer()->notNull()->defaultValue(0),
+            'dateCreated' => $migration->dateTime()->notNull(),
+            'dateUpdated' => $migration->dateTime()->notNull(),
+            'uid' => $migration->uid(),
+        ]);
+        $migration->createIndex(null, self::HOURLY, ['siteId', 'date', 'hour', 'agent'], true);
+        $migration->createIndex(null, self::HOURLY, ['date']);
+        $migration->addForeignKey(null, self::HOURLY, ['siteId'], Table::SITES, ['id'], 'CASCADE');
+    }
+
     public function safeDown(): bool
     {
+        $this->dropTableIfExists(self::HOURLY);
         $this->dropTableIfExists(self::DAILY);
         $this->dropTableIfExists(self::RULES);
         $this->dropTableIfExists(self::SITES);

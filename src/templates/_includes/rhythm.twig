@@ -1,0 +1,8 @@
+{# The rhythm of one bot (Watch::rhythm()). Expects `r`. #}
+{% set n = { days: r.days, of: r.of } %}
+{% switch r.type %}
+  {% case 'regular' %}{{ 'Regular, mostly {span} – on {days} of {of} days'|t('traffic', n|merge({ span: '%02d:00–%02d:00'|format(r.hour, r.hour + 1) })) }}
+  {% case 'allDay' %}{{ 'All day long – on {days} of {of} days'|t('traffic', n) }}
+  {% case 'irregular' %}{{ 'Now and then – on {days} of {of} days'|t('traffic', n) }}
+  {% default %}{{ 'On {days} of {of} days – too little to see a rhythm'|t('traffic', n) }}
+{% endswitch %}

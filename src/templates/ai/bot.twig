@@ -1,4 +1,4 @@
-{# The pages one AI bot read in the period, with the status code it got. #}
+{# One AI bot: when it comes, and the pages it read in the period with the status code it got. #}
 {% extends '_layouts/cp' %}
 
 {% set title = bot %}
@@ -10,13 +10,23 @@
   {% include 'traffic/_includes/filters' with { baseUrl: 'traffic/ai/bot/' ~ bot } %}
 
   <p class="tr-note">
-    {{ info.vendor }} · {{ {training: 'Training'|t('traffic'), search: 'AI search'|t('traffic'), user: 'Live fetch'|t('traffic')}[info.category] }}
+    {{ info.vendor }} · <span class="tr-pill {{ info.category }}" title="{{ catInfo[info.category] }}">{{ catLabels[info.category] }}</span>
+    {% if rhythm %}
+      · {% include 'traffic/_includes/rhythm' with { r: rhythm } only %}
+    {% endif %}
+    {% if lastSeen %}
+      · {{ 'Last request: {date}, {span}'|t('traffic', { date: lastSeen.date|date('short'), span: '%02d:00–%02d:00'|format(lastSeen.hour, lastSeen.hour + 1) }) }}
+    {% endif %}
     {% if rule %}
       · {{ 'robots.txt:'|t('traffic') }} <strong>{{ rule.robots ? 'disallowed'|t('traffic') : 'allowed'|t('traffic') }}</strong>
       · {{ '403:'|t('traffic') }} <strong>{{ rule.block ? 'on'|t('traffic') : 'off'|t('traffic') }}</strong>
     {% endif %}
   </p>
 
+  <h2>{{ 'Time of day'|t('traffic') }}</h2>
+  {% include 'traffic/_includes/hours' with { categories: [info.category] } %}
+
+  <h2 style="margin-top: 28px;">{{ 'Pages'|t('traffic') }}</h2>
   {% if pages|length %}
     <table class="data fullwidth">
       <thead><tr><th>{{ 'Page'|t('traffic') }}</th><th>{{ 'Status'|t('traffic') }}</th><th class="tr-num">{{ 'Requests'|t('traffic') }}</th></tr></thead>

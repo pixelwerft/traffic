@@ -55,7 +55,7 @@ class Traffic extends Plugin
 
     public static Traffic $plugin;
 
-    public string $schemaVersion = '1.0.0';
+    public string $schemaVersion = '1.2.0';
     public bool $hasCpSettings = true;
     public bool $hasReadOnlyCpSettings = true;
 
