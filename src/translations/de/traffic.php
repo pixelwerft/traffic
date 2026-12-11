@@ -232,6 +232,11 @@ return [
     'Now and then – on {days} of {of} days' => 'Ab und zu – an {days} von {of} Tagen',
     'On {days} of {of} days – too little to see a rhythm' => 'An {days} von {of} Tagen – zu wenig für einen Rhythmus',
     'Training and AI search: crawlers that come on their own schedule.' => 'Training und KI-Suche: Crawler, die nach eigenem Plan kommen.',
-    '{n} automated' => '{n} automatisch',
+    '{n} from AI crawlers' => '{n} von KI-Crawlern',
     '{n} triggered by people asking a chatbot' => '{n} ausgelöst von Menschen, die einen Chatbot fragen',
+    'Scraper tools' => 'Scraper-Werkzeuge',
+    'Automated, purpose unknown. A general tool for automated requests instead of a named bot – often used to copy content or data in bulk, but also by your own scripts, monitoring or cache warmers. Does not read robots.txt. For example python-requests, Scrapy, curl, Headless Chrome.' => 'Automatisch, Zweck unbekannt. Ein allgemeines Werkzeug für automatische Abrufe statt eines Bots mit Namen – oft benutzt, um Inhalte oder Daten in grossen Mengen zu kopieren, aber auch von eigenen Skripten, Monitoring oder Cache-Warmern. Liest robots.txt nicht. Zum Beispiel python-requests, Scrapy, curl, Headless Chrome.',
+    '{n} from scraper tools, purpose unknown' => '{n} von Scraper-Werkzeugen, Zweck unbekannt',
+    'Not read by these tools' => 'Lesen diese Werkzeuge nicht',
+    'A 403 for scraper tools also refuses your own scripts, monitoring, uptime checks or integrations that call the site from another server with these tools. Requests from the server itself are never blocked in Craft – but the server rules below (Apache, Nginx, Cloudflare) block them without exception.' => 'Ein 403 für Scraper-Werkzeuge sperrt auch eigene Skripte, Monitoring, Uptime-Checks oder Schnittstellen, die die Website mit diesen Werkzeugen von einem anderen Server aus abrufen. Abrufe vom Server selbst sperrt Craft nie – die Server-Regeln unten (Apache, Nginx, Cloudflare) sperren sie aber ohne Ausnahme.',
 ];

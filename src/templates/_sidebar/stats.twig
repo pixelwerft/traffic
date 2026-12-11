@@ -12,7 +12,7 @@
 <p class="tr-side-head">{{ 'AI'|t('traffic') }}</p>
 {% if ai.total or ai.referralTotal %}
   <ul class="tr-side-list">
-    {% for b in ai.byBot|slice(0, 6) %}
+    {% for b in ai.byBot|filter(b => b.category != 'scraper')|slice(0, 6) %}
       <li><span>{{ b.agent }}{% if b.blocked %} <span class="tr-pill alert">403</span>{% endif %}</span><span>{{ b.hits|number }}</span></li>
     {% endfor %}
     {% for r in ai.referrals %}

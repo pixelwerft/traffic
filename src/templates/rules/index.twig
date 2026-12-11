@@ -45,12 +45,14 @@
       {% set key = 'category:' ~ cat %}
       <tr>
         <td><strong>{{ catLabels[cat] }}</strong><br><span class="light smalltext">{{ catInfo[cat] }}</span></td>
-        <td>{{ forms.lightswitch({ name: 'rules[' ~ key ~ '][robots]', on: rules[key].robots ?? false }) }}</td>
+        <td>{% if cat != 'scraper' %}{{ forms.lightswitch({ name: 'rules[' ~ key ~ '][robots]', on: rules[key].robots ?? false }) }}{% else %}<span class="light">{{ 'Not read by these tools'|t('traffic') }}</span>{% endif %}</td>
         <td>{{ forms.lightswitch({ name: 'rules[' ~ key ~ '][block]', on: rules[key].block ?? false }) }}</td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
+
+  <p class="tr-note">{{ 'A 403 for scraper tools also refuses your own scripts, monitoring, uptime checks or integrations that call the site from another server with these tools. Requests from the server itself are never blocked in Craft – but the server rules below (Apache, Nginx, Cloudflare) block them without exception.'|t('traffic') }}</p>
 
   <h2 style="margin-top: 28px;">{{ 'Per bot'|t('traffic') }}</h2>
   <p class="tr-note">{{ 'A bot follows its category unless you set it here.'|t('traffic') }}</p>
@@ -68,7 +70,7 @@
       <tr>
         <td><code>{{ token }}</code><br><span class="light smalltext">{{ bot.vendor }}{% if bot.robotsOnly ?? false %} · {{ 'only in robots.txt: refuses training, search stays'|t('traffic') }}{% endif %}</span></td>
         <td><span class="tr-pill {{ bot.category }}" title="{{ catInfo[bot.category] }}">{{ catLabels[bot.category] }}</span></td>
-        <td>{{ forms.select({ name: 'rules[' ~ key ~ '][robots]', options: triOptions, value: own.robots is same as(true) ? 'on' : (own.robots is same as(false) ? 'off' : '') }) }}</td>
+        <td>{% if not (bot.noRobots ?? false) %}{{ forms.select({ name: 'rules[' ~ key ~ '][robots]', options: triOptions, value: own.robots is same as(true) ? 'on' : (own.robots is same as(false) ? 'off' : '') }) }}{% else %}<span class="light">–</span>{% endif %}</td>
         <td>{% if not (bot.robotsOnly ?? false) %}{{ forms.select({ name: 'rules[' ~ key ~ '][block]', options: triOptions, value: own.block is same as(true) ? 'on' : (own.block is same as(false) ? 'off' : '') }) }}{% else %}<span class="light">–</span>{% endif %}</td>
       </tr>
     {% endfor %}

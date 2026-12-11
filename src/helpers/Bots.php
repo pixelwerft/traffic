@@ -7,13 +7,17 @@ use pixelwerft\traffic\Traffic;
 /**
  * The AI bots the plugin knows, by the token in their user agent.
  *
- * Three categories:
+ * Four categories:
  * - `training`: collects pages to train models
  * - `search`: builds the index AI answers are based on
  * - `user`: fetches a page right now, because someone asked a chatbot about it
+ * - `scraper`: a general tool or library for automated requests (curl, Python, Scrapy, headless browsers). Says nothing
+ *   about who uses it or what for – own scripts, monitoring or cache warmers show up here too.
  *
  * `robotsOnly` tokens never show up in a user agent. They exist only in robots.txt, so a site can refuse training
  * without refusing the search engine of the same company (Google-Extended, Applebot-Extended).
+ *
+ * `noRobots` tokens are tools that do not read robots.txt; they can only be blocked with a 403.
  *
  * The list changes over time. Sources are the providers' own documentation pages (checked December 2026). Agents that
  * act in a normal browser without a token of their own (ChatGPT agent, Perplexity Comet) cannot be recognised here.
@@ -23,7 +27,10 @@ final class Bots
     public const TRAINING = 'training';
     public const SEARCH = 'search';
     public const USER = 'user';
-    public const CATEGORIES = [self::TRAINING, self::SEARCH, self::USER];
+    public const SCRAPER = 'scraper';
+    public const CATEGORIES = [self::TRAINING, self::SEARCH, self::USER, self::SCRAPER];
+    /** The categories of AI services, without the general scraper tools. */
+    public const AI_CATEGORIES = [self::TRAINING, self::SEARCH, self::USER];
 
     /**
      * Names of the categories, translated.
@@ -36,6 +43,7 @@ final class Bots
             self::TRAINING => Traffic::t('Training'),
             self::SEARCH => Traffic::t('AI search'),
             self::USER => Traffic::t('Live fetch'),
+            self::SCRAPER => Traffic::t('Scraper tools'),
         ];
     }
 
@@ -50,11 +58,12 @@ final class Bots
             self::TRAINING => Traffic::t('Automated. Collects pages to train AI models. The content goes into future versions of the model, the site gets no visitors in return. For example GPTBot, ClaudeBot, CCBot.'),
             self::SEARCH => Traffic::t('Automated. Builds the index that AI answers are based on (ChatGPT search, Perplexity, Claude). Blocking it keeps the site out of those answers and their links. For example OAI-SearchBot, PerplexityBot.'),
             self::USER => Traffic::t('Triggered by a person. Fetches a page right now because someone asked a chatbot about it or gave it the link. Comes one page at a time, when people ask. For example ChatGPT-User, Claude-User.'),
+            self::SCRAPER => Traffic::t('Automated, purpose unknown. A general tool for automated requests instead of a named bot – often used to copy content or data in bulk, but also by your own scripts, monitoring or cache warmers. Does not read robots.txt. For example python-requests, Scrapy, curl, Headless Chrome.'),
         ];
     }
 
     /**
-     * @var array<string,array{vendor:string,category:string,robotsOnly?:bool}>
+     * @var array<string,array{vendor:string,category:string,robotsOnly?:bool,noRobots?:bool}>
      */
     public const LIST = [
         // training
@@ -92,6 +101,26 @@ final class Bots
         'Google-GeminiNotebook' => ['vendor' => 'Google', 'category' => self::USER],
         'Amzn-User' => ['vendor' => 'Amazon', 'category' => self::USER],
         'DuckAssistBot' => ['vendor' => 'DuckDuckGo', 'category' => self::USER],
+        // general scraper tools: the default user agent of a library or a headless browser
+        'python-requests' => ['vendor' => 'Python requests', 'category' => self::SCRAPER, 'noRobots' => true],
+        'Python-urllib' => ['vendor' => 'Python urllib', 'category' => self::SCRAPER, 'noRobots' => true],
+        'python-httpx' => ['vendor' => 'Python HTTPX', 'category' => self::SCRAPER, 'noRobots' => true],
+        'aiohttp' => ['vendor' => 'Python aiohttp', 'category' => self::SCRAPER, 'noRobots' => true],
+        'Scrapy' => ['vendor' => 'Scrapy (Python)', 'category' => self::SCRAPER, 'noRobots' => true],
+        'curl' => ['vendor' => 'curl', 'category' => self::SCRAPER, 'noRobots' => true],
+        'Wget' => ['vendor' => 'GNU Wget', 'category' => self::SCRAPER, 'noRobots' => true],
+        'Go-http-client' => ['vendor' => 'Go', 'category' => self::SCRAPER, 'noRobots' => true],
+        'colly' => ['vendor' => 'Colly (Go)', 'category' => self::SCRAPER, 'noRobots' => true],
+        'okhttp' => ['vendor' => 'OkHttp (Java, Kotlin)', 'category' => self::SCRAPER, 'noRobots' => true],
+        'Apache-HttpClient' => ['vendor' => 'Apache HttpClient (Java)', 'category' => self::SCRAPER, 'noRobots' => true],
+        'node-fetch' => ['vendor' => 'node-fetch (Node.js)', 'category' => self::SCRAPER, 'noRobots' => true],
+        'axios' => ['vendor' => 'axios (Node.js)', 'category' => self::SCRAPER, 'noRobots' => true],
+        'undici' => ['vendor' => 'undici (Node.js)', 'category' => self::SCRAPER, 'noRobots' => true],
+        'GuzzleHttp' => ['vendor' => 'Guzzle (PHP)', 'category' => self::SCRAPER, 'noRobots' => true],
+        'libwww-perl' => ['vendor' => 'libwww-perl', 'category' => self::SCRAPER, 'noRobots' => true],
+        'HTTrack' => ['vendor' => 'HTTrack', 'category' => self::SCRAPER, 'noRobots' => true],
+        'HeadlessChrome' => ['vendor' => 'Headless Chrome', 'category' => self::SCRAPER, 'noRobots' => true],
+        'PhantomJS' => ['vendor' => 'PhantomJS', 'category' => self::SCRAPER, 'noRobots' => true],
     ];
 
     private static ?string $pattern = null;

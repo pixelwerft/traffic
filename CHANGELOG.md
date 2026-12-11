@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+- Scraper tools as a fourth category: the default user agents of general tools and libraries (python-requests,
+  Python urllib, HTTPX, aiohttp, Scrapy, curl, Wget, Go, Colly, OkHttp, Apache HttpClient, node-fetch, axios, undici,
+  Guzzle, libwww-perl, HTTrack, Headless Chrome, PhantomJS). Counted with time of day and rhythm like the AI bots,
+  but apart from the AI totals. Requests from the server itself are not counted.
+- Pro: a 403 for scraper tools, per category or per tool. They do not read robots.txt, so they never appear there; the
+  server rules include them.
+
 ## 1.2.0 - 2026-12-11
 
 ### Added

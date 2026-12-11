@@ -49,7 +49,10 @@ what AI bots may do – per bot and per category, in robots.txt and with a 403.
 
 - **AI watch** – AI bots recognised in three categories: training (GPTBot, ClaudeBot, CCBot, Bytespider, …), AI search
   (OAI-SearchBot, Claude-SearchBot, PerplexityBot, …) and live fetches for a user's question (ChatGPT-User,
-  Claude-User, Perplexity-User, …). Counted per day, page and status code – no IP addresses, no cookies.
+  Claude-User, Perplexity-User, …), plus general scraper tools (python-requests, Scrapy, curl, Headless Chrome, …).
+  Counted per day, page and status code – no IP addresses, no cookies.
+- **When bots come** – time of day, weekday and hour, and the rhythm of each bot (regular around the same hour, all day
+  long, now and then).
 - **Visits from AI services** – from the Referer header and `utm_source`, and as Google Analytics sees them.
 - **«AI» page** – requests per day and category, every bot with the pages it read, the most read pages, status codes.
 - **Google Analytics 4** – dashboard widgets: overview with the period before, a report as counter, line, bars or pie,

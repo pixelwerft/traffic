@@ -27,7 +27,7 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 - [ ] AI dashboard widgets
 - [ ] Cleanup of old AI counters (default 13 months). Early in 1.x, the table grows every day
 - [ ] Protected paths: 403 and `no-store` for paths such as `/api/*`. `no-store` helps only if the hosting cache honours it
-- [ ] Access log for protected paths: time, path, user agent, shortened IP, status; kept 30 days; opt-in. Shows scrapers that do not identify as bots
+- [ ] Access log for protected paths: time, path, user agent, shortened IP, status; kept 30 days; opt-in. Shows scrapers that do not identify as bots (browser user agent): many pages in a short time, same hour every day, HTML only without assets
 - [ ] Authenticity check of bots: reverse DNS and published IP ranges
 
 ## Done

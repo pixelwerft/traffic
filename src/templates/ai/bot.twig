@@ -18,7 +18,7 @@
       · {{ 'Last request: {date}, {span}'|t('traffic', { date: lastSeen.date|date('short'), span: '%02d:00–%02d:00'|format(lastSeen.hour, lastSeen.hour + 1) }) }}
     {% endif %}
     {% if rule %}
-      · {{ 'robots.txt:'|t('traffic') }} <strong>{{ rule.robots ? 'disallowed'|t('traffic') : 'allowed'|t('traffic') }}</strong>
+      {% if not (info.noRobots ?? false) %}· {{ 'robots.txt:'|t('traffic') }} <strong>{{ rule.robots ? 'disallowed'|t('traffic') : 'allowed'|t('traffic') }}</strong>{% endif %}
       · {{ '403:'|t('traffic') }} <strong>{{ rule.block ? 'on'|t('traffic') : 'off'|t('traffic') }}</strong>
     {% endif %}
   </p>

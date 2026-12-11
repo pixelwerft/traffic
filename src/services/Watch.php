@@ -47,6 +47,10 @@ class Watch extends Component
         // AI control is part of Pro; Lite only counts
         $control = $settings->aiControl && Traffic::$plugin->isPro();
         $bot = ($settings->aiWatch || $control) ? Bots::match($request->getUserAgent()) : null;
+        // a scraper tool on the server itself is the site's own job (cache warmer, cron, health check)
+        if ($bot !== null && Bots::category($bot) === Bots::SCRAPER && $this->fromThisServer()) {
+            $bot = null;
+        }
         if ($bot !== null) {
             $disallowed = false;
             $blocked = false;
@@ -82,6 +86,22 @@ class Watch extends Component
                 $this->recordAfterSend($site->id, self::KIND_REFERRAL, self::CATEGORY_REFERRAL, $service, $path, false);
             }
         }
+    }
+
+    /**
+     * Whether the request comes from the server itself (loopback or the server's own address).
+     */
+    private function fromThisServer(): bool
+    {
+        $ip = Craft::$app->getRequest()->getUserIP();
+        if ($ip === null) {
+            return false;
+        }
+        if ($ip === '::1' || str_starts_with($ip, '127.')) {
+            return true;
+        }
+        $own = $_SERVER['SERVER_ADDR'] ?? null;
+        return $own !== null && $own === $ip;
     }
 
     /**
@@ -219,7 +239,9 @@ class Watch extends Component
             'days' => $this->days($daily, $from, $to),
             'referrals' => $referrals,
             'referralPages' => $referralPages,
-            'total' => array_sum(array_column($byBot, 'hits')),
+            // AI bots only; the general scraper tools are counted apart
+            'total' => array_sum(array_map(fn($row) => $row['category'] === Bots::SCRAPER ? 0 : (int)$row['hits'], $byBot)),
+            'scraperTotal' => (int)($byCategory[Bots::SCRAPER]['hits'] ?? 0),
             'referralTotal' => array_sum(array_column($referrals, 'hits')),
             'disallowedBots' => array_values(array_filter($byBot, fn($row) => (int)$row['disallowed'] > 0)),
         ];

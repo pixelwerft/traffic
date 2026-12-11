@@ -56,7 +56,8 @@ class Rules extends Component
         $own = $rules["bot:$bot"] ?? ['robots' => null, 'block' => null];
         $cat = $rules["category:$category"] ?? ['robots' => null, 'block' => null];
         return [
-            'robots' => $own['robots'] ?? $cat['robots'] ?? false,
+            // tools that do not read robots.txt are never listed there
+            'robots' => empty(Bots::LIST[$bot]['noRobots']) && ($own['robots'] ?? $cat['robots'] ?? false),
             'block' => $own['block'] ?? $cat['block'] ?? false,
         ];
     }

@@ -63,6 +63,10 @@ Reports are cached (one hour by default).
     PerplexityBot, …)
   - **Live fetch** – triggered by a person: fetches a page because someone asked a chatbot about it (ChatGPT-User,
     Claude-User, Perplexity-User, …)
+  - **Scraper tools** – automated, purpose unknown: the default user agent of a general tool or library (python-requests,
+    Scrapy, curl, Wget, Go-http-client, axios, Guzzle, Headless Chrome, …). Often used to copy content or data in
+    bulk, but your own scripts, monitoring and cache warmers show up here too. Requests from the server itself are not
+    counted. These tools do not read robots.txt, so Pro can only block them with a 403.
 
   Hovering over a category explains it.
 - **Visits referred by AI services** are recognised by the Referer header or `utm_source` (chatgpt.com, perplexity.ai,
