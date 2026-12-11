@@ -18,6 +18,11 @@ class RankedWidget extends BaseWidget
         return Traffic::t('Traffic ranking');
     }
 
+    public static function isSelectable(): bool
+    {
+        return parent::isSelectable() && static::ga4SetUp();
+    }
+
     public function getTitle(): ?string
     {
         return Traffic::$plugin->reports->presets()[$this->preset]['label'] ?? Traffic::t('Traffic ranking');

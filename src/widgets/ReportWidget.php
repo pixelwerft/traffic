@@ -21,6 +21,11 @@ class ReportWidget extends BaseWidget
         return Traffic::t('Traffic report');
     }
 
+    public static function isSelectable(): bool
+    {
+        return parent::isSelectable() && static::ga4SetUp();
+    }
+
     public function getTitle(): ?string
     {
         return Traffic::$plugin->reports->metrics()[$this->metric]['label'] ?? Traffic::t('Traffic report');

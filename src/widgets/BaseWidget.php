@@ -24,6 +24,21 @@ abstract class BaseWidget extends Widget
         return Craft::$app->getUser()->checkPermission(Traffic::PERMISSION_VIEW);
     }
 
+    /**
+     * Whether Google Analytics is set up for at least one site. Widgets that show nothing but GA4 figures are offered
+     * only then.
+     */
+    protected static function ga4SetUp(): bool
+    {
+        $source = Traffic::$plugin->source();
+        foreach (Craft::$app->getSites()->getAllSiteIds() as $siteId) {
+            if ($source->isConfigured($siteId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function icon(): ?string
     {
         return Craft::getAlias('@pixelwerft/traffic/icon-mask.svg');

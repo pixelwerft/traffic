@@ -1,4 +1,11 @@
 {% import 'traffic/_widgets/_format' as f %}
+<div class="tr-ai">
+  <strong>{{ 'AI'|t('traffic') }}:</strong>
+  {{ '{n} requests of AI bots'|t('traffic', { n: ai.total|number }) }},
+  {{ '{n} visits from AI services'|t('traffic', { n: ai.referralTotal|number }) }}
+  {% if plugin('traffic').isPro() and ai.disallowedBots|length %}<br><span class="error">{{ '{n, plural, =1{# bot ignores} other{# bots ignore}} robots.txt.'|t('traffic', { n: ai.disallowedBots|length }) }}</span>{% endif %}
+  · <a href="{{ url('traffic/ai', { site: siteHandle, days: widget.days in [7, 30, 90, 365] ? widget.days : 30 }) }}">{{ 'Details'|t('traffic') }} →</a>
+</div>
 {% if ga4 %}
   <div class="tr-kpis">
     {% for key in keys %}
@@ -13,13 +20,6 @@
   <div class="tr-spark" role="img" aria-label="{{ 'Users per day'|t('traffic') }}">
     {% for date, v in ga4.days %}<i title="{{ date|date('short') }}: {{ v|number }}" style="height: {{ (v / max * 100)|round(1) }}%"></i>{% endfor %}
   </div>
-{% else %}
+{% elseif configured %}
   {% include 'traffic/_widgets/_notConfigured' %}
 {% endif %}
-<div class="tr-ai">
-  <strong>{{ 'AI'|t('traffic') }}:</strong>
-  {{ '{n} requests of AI bots'|t('traffic', { n: ai.total|number }) }},
-  {{ '{n} visits from AI services'|t('traffic', { n: ai.referralTotal|number }) }}
-  {% if plugin('traffic').isPro() and ai.disallowedBots|length %}<br><span class="error">{{ '{n, plural, =1{# bot ignores} other{# bots ignore}} robots.txt.'|t('traffic', { n: ai.disallowedBots|length }) }}</span>{% endif %}
-  · <a href="{{ url('traffic/ai', { site: siteHandle, days: widget.days in [7, 30, 90, 365] ? widget.days : 30 }) }}">{{ 'Details'|t('traffic') }} →</a>
-</div>

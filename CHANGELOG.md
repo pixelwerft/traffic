@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+- The block in the sidebar of the edit screen shows the AI figures first and the Google Analytics figures below them.
+- Without Google Analytics for a site, the sidebar block and the overview widget show the AI figures only, without a
+  note. The widgets «Traffic report» and «Traffic ranking» are offered only once Google Analytics is set up.
+
 ## 1.1.0 - 2026-12-10
 
 ### Added

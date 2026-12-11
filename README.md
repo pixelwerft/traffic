@@ -37,9 +37,10 @@ can be tried for free on development and staging environments.
     flags), regions, cities, languages, browsers, operating systems, devices, screen resolutions, new vs returning,
     downloads, key events
 - **Page performance in the sidebar**: the edit screen of every published element with a URL (entries, categories,
-  others) shows views, users, engagement, the trend and the top sources of that page over the last 30 days, plus the
-  AI bots that read it and the visits AI services sent. Loaded after the edit screen, so editing never waits for GA4.
-  Choose the sections and category groups in the settings.
+  others) shows the AI bots that read the page and the visits AI services sent over the last 30 days, and below them
+  its views, users, engagement, trend and top sources from GA4. Without GA4 the block shows the AI figures only.
+  Loaded after the edit screen, so editing never waits for GA4. Choose the sections and category groups in the
+  settings.
 - Colour schemes, compact lists and slim bars.
 
 ### Setup

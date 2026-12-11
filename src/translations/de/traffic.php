@@ -140,7 +140,6 @@ return [
     'Views per day' => 'Aufrufe pro Tag',
     'Top sources' => 'Wichtigste Quellen',
     'Google Analytics did not answer.' => 'Google Analytics hat nicht geantwortet.',
-    'Google Analytics is not set up for this site.' => 'Google Analytics ist für diese Site nicht eingerichtet.',
     'Visits from {service}' => 'Besuche aus {service}',
     'No AI bot read this page in this period, and no visits came from AI services.' => 'Im Zeitraum hat kein KI-Bot diese Seite gelesen, und es kamen keine Besuche aus KI-Diensten.',
     'All AI figures' => 'Alle KI-Zahlen',
