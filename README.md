@@ -17,7 +17,7 @@ category.
 | Google Analytics 4 dashboard widgets | ✓ | ✓ |
 | Page performance in the sidebar of the edit screen | ✓ | ✓ |
 | Sites | primary site | all sites |
-| AI rules: robots.txt and 403 per bot and category | – | ✓ |
+| AI rules: robots.txt and an answer (403, copyright notice, source note) per bot and category | – | ✓ |
 | Server rules for Apache, Nginx and Cloudflare | – | ✓ |
 | Flag for bots that ignore robots.txt | – | ✓ |
 
@@ -66,7 +66,7 @@ Reports are cached (one hour by default).
   - **Scraper tools** – automated, purpose unknown: the default user agent of a general tool or library (python-requests,
     Scrapy, curl, Wget, Go-http-client, axios, Guzzle, Headless Chrome, …). Often used to copy content or data in
     bulk, but your own scripts, monitoring and cache warmers show up here too. Requests from the server itself are not
-    counted. These tools do not read robots.txt, so Pro can only block them with a 403.
+    counted. These tools do not read robots.txt; Pro answers them with a 403, a notice or a source note.
 
   Hovering over a category explains it.
 - **Visits referred by AI services** are recognised by the Referer header or `utm_source` (chatgpt.com, perplexity.ai,
@@ -88,7 +88,20 @@ config is locked:
 
 - **Disallow in robots.txt** – asks the bot to stay away. Includes `Google-Extended` and `Applebot-Extended`, which
   refuse AI training without touching Google or Apple search.
-- **Block with 403** – refuses the request in Craft.
+- **Answer** – what a bot gets from Craft:
+  - **The page as usual**
+  - **Block (403)** – refuses the request.
+  - **Notice instead of the page** – a short page saying the content is protected by copyright and may not be copied
+    or used for AI, with a link to the original. Meant for the bot and whoever runs it.
+  - **Page with source note** – the page as usual, with a plain paragraph at the end of the main content (`<main>`,
+    else `<article>`, else `<body>`): «This text comes from {domain} and was copied without permission. The original:
+    {url}». Whoever copies the page copies the note, and the visitors of the copying site read where the text comes
+    from.
+
+  Both texts can be changed per site (placeholders `{domain}`, `{url}`, `{site}`, `{date}`); the examples come in the
+  language of the site. People visiting the site never get either answer, and both are sent with
+  `Cache-Control: no-store` (and Blitz switched off for that request), so no cache keeps them. They work for requests
+  that reach Craft – not for pages from a static cache or a CDN.
 - **«Disallowed, but still crawling»** – the AI page flags bots that keep coming although robots.txt disallows them.
 
 The plugin can serve `/robots.txt` for a site (a base text plus the AI rules, with an optional comment linking to the

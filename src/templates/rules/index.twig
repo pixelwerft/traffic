@@ -37,16 +37,22 @@
     {{ 'Everything is off until you switch it on. «robots.txt» asks a bot to stay away; well-behaved bots follow it. «403» refuses the request in Craft. Both only work for requests that reach Craft and for bots that say who they are – the reliable block is the CDN or firewall in front of the site. Search engines (Google, Bing) are never affected.'|t('traffic') }}
   </div>
 
+  {% set answerOptions = [
+    { value: 'normal', label: 'The page as usual'|t('traffic') },
+    { value: 'block', label: 'Block (403)'|t('traffic') },
+    { value: 'notice', label: 'Notice instead of the page'|t('traffic') },
+    { value: 'mark', label: 'Page with source note'|t('traffic') },
+  ] %}
   <h2>{{ 'Per category'|t('traffic') }}</h2>
   <table class="data fullwidth">
-    <thead><tr><th>{{ 'Category'|t('traffic') }}</th><th>{{ 'Disallow in robots.txt'|t('traffic') }}</th><th>{{ 'Block with 403'|t('traffic') }}</th></tr></thead>
+    <thead><tr><th>{{ 'Category'|t('traffic') }}</th><th>{{ 'Disallow in robots.txt'|t('traffic') }}</th><th>{{ 'Answer'|t('traffic') }}</th></tr></thead>
     <tbody>
     {% for cat in categories %}
       {% set key = 'category:' ~ cat %}
       <tr>
         <td><strong>{{ catLabels[cat] }}</strong><br><span class="light smalltext">{{ catInfo[cat] }}</span></td>
         <td>{% if cat != 'scraper' %}{{ forms.lightswitch({ name: 'rules[' ~ key ~ '][robots]', on: rules[key].robots ?? false }) }}{% else %}<span class="light">{{ 'Not read by these tools'|t('traffic') }}</span>{% endif %}</td>
-        <td>{{ forms.lightswitch({ name: 'rules[' ~ key ~ '][block]', on: rules[key].block ?? false }) }}</td>
+        <td>{{ forms.select({ name: 'rules[' ~ key ~ '][answer]', options: answerOptions, value: rules[key].answer ?? 'normal' }) }}</td>
       </tr>
     {% endfor %}
     </tbody>
@@ -62,20 +68,42 @@
     { value: 'off', label: 'No'|t('app') },
   ] %}
   <table class="data fullwidth">
-    <thead><tr><th>{{ 'Bot'|t('traffic') }}</th><th>{{ 'Category'|t('traffic') }}</th><th>{{ 'Disallow in robots.txt'|t('traffic') }}</th><th>{{ 'Block with 403'|t('traffic') }}</th></tr></thead>
+    <thead><tr><th>{{ 'Bot'|t('traffic') }}</th><th>{{ 'Category'|t('traffic') }}</th><th>{{ 'Disallow in robots.txt'|t('traffic') }}</th><th>{{ 'Answer'|t('traffic') }}</th></tr></thead>
     <tbody>
     {% for token, bot in bots %}
       {% set key = 'bot:' ~ token %}
-      {% set own = rules[key] ?? { robots: null, block: null } %}
+      {% set own = rules[key] ?? { robots: null, answer: null } %}
       <tr>
         <td><code>{{ token }}</code><br><span class="light smalltext">{{ bot.vendor }}{% if bot.robotsOnly ?? false %} · {{ 'only in robots.txt: refuses training, search stays'|t('traffic') }}{% endif %}</span></td>
         <td><span class="tr-pill {{ bot.category }}" title="{{ catInfo[bot.category] }}">{{ catLabels[bot.category] }}</span></td>
         <td>{% if not (bot.noRobots ?? false) %}{{ forms.select({ name: 'rules[' ~ key ~ '][robots]', options: triOptions, value: own.robots is same as(true) ? 'on' : (own.robots is same as(false) ? 'off' : '') }) }}{% else %}<span class="light">–</span>{% endif %}</td>
-        <td>{% if not (bot.robotsOnly ?? false) %}{{ forms.select({ name: 'rules[' ~ key ~ '][block]', options: triOptions, value: own.block is same as(true) ? 'on' : (own.block is same as(false) ? 'off' : '') }) }}{% else %}<span class="light">–</span>{% endif %}</td>
+        <td>{% if not (bot.robotsOnly ?? false) %}{{ forms.select({ name: 'rules[' ~ key ~ '][answer]', options: [{ value: '', label: 'As the category'|t('traffic') }]|merge(answerOptions), value: own.answer ?? '' }) }}{% else %}<span class="light">–</span>{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
+
+  <h2 style="margin-top: 28px;">{{ 'Notice and source note'|t('traffic') }}</h2>
+  <p class="tr-note">{{ 'Instead of refusing a bot, give it the source. «Notice instead of the page» answers with the text below instead of the content. «Page with source note» sends the page as usual, with the second text as a plain paragraph at the end of the main content – whoever copies the page copies the note, and the visitors of the copying site read where the text comes from. People visiting your site never see either: both answers go only to the bots set to them, and are never cached.'|t('traffic') }}</p>
+  <p class="tr-note">{{ 'Placeholders: {list}. Leave a field empty to go back to the example.'|t('traffic', { list: '{domain}, {url}, {site}, {date}' }) }}</p>
+
+  {{ forms.textareaField({
+    label: 'Notice instead of the page'|t('traffic'),
+    instructions: 'For the bot and whoever runs it. The first line is the title, a blank line starts a new paragraph.'|t('traffic'),
+    name: 'noticeText',
+    value: robots.noticeText,
+    rows: 10,
+  }) }}
+
+  {{ forms.textareaField({
+    label: 'Source note'|t('traffic'),
+    instructions: 'For the visitors of a site that copies the page. Keep it short; it is added to the end of the main content (`<main>`, else `<article>`, else `<body>`).'|t('traffic'),
+    name: 'markText',
+    value: robots.markText,
+    rows: 3,
+  }) }}
+
+  <p class="tr-note smalltext">{{ 'Both answers work for requests that reach Craft. Pages served from a static cache (e.g. Blitz static files) or a CDN get no note. The server rules below cover only the 403.'|t('traffic') }}</p>
 
   <h2 style="margin-top: 28px;">robots.txt</h2>
   {% if staticFile %}

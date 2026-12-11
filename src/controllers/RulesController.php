@@ -6,6 +6,7 @@ use Craft;
 use craft\helpers\UrlHelper;
 use craft\web\Controller;
 use pixelwerft\traffic\helpers\Bots;
+use pixelwerft\traffic\services\Rules;
 use pixelwerft\traffic\Traffic;
 use yii\web\BadRequestHttpException;
 use yii\web\ForbiddenHttpException;
@@ -74,6 +75,8 @@ class RulesController extends Controller
             (bool)$this->request->getBodyParam('serveRobots'),
             (string)$this->request->getBodyParam('robotsBase', ''),
             trim((string)$this->request->getBodyParam('imprintUrl', '')),
+            (string)$this->request->getBodyParam('noticeText', ''),
+            (string)$this->request->getBodyParam('markText', ''),
         );
 
         // the server rules are copies: say so when the 403 rules changed
@@ -84,26 +87,36 @@ class RulesController extends Controller
     }
 
     /**
-     * @return array<string,array{robots:?bool,block:?bool}>
+     * @return array<string,array{robots:?bool,answer:?string}>
      */
     private function collect(array $posted): array
     {
         $rules = [];
         foreach (Bots::CATEGORIES as $category) {
             $key = "category:$category";
+            $answer = $this->answer($posted[$key]['answer'] ?? '');
             $rules[$key] = [
                 'robots' => !empty($posted[$key]['robots']) ? true : null,
-                'block' => !empty($posted[$key]['block']) ? true : null,
+                // «normal» is what a category does anyway
+                'answer' => $answer === Rules::ANSWER_NORMAL ? null : $answer,
             ];
         }
         foreach (array_keys(Bots::LIST) as $bot) {
             $key = "bot:$bot";
             $rules[$key] = [
                 'robots' => $this->triState($posted[$key]['robots'] ?? ''),
-                'block' => Bots::LIST[$bot]['robotsOnly'] ?? false ? null : $this->triState($posted[$key]['block'] ?? ''),
+                'answer' => Bots::LIST[$bot]['robotsOnly'] ?? false ? null : $this->answer($posted[$key]['answer'] ?? ''),
             ];
         }
         return $rules;
+    }
+
+    /**
+     * One of the answers, or null ('': as the category).
+     */
+    private function answer(mixed $value): ?string
+    {
+        return in_array($value, Rules::ANSWERS, true) ? $value : null;
     }
 
     /**

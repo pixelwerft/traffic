@@ -6,6 +6,7 @@ use Craft;
 use craft\db\Query;
 use craft\helpers\Db;
 use pixelwerft\traffic\helpers\Bots;
+use pixelwerft\traffic\helpers\Notices;
 use pixelwerft\traffic\helpers\ServerRules;
 use pixelwerft\traffic\migrations\Install;
 use yii\base\Component;
@@ -26,8 +27,15 @@ class Rules extends Component
     /** @var array<int,array<string,array{robots:?bool,block:?bool}>> */
     private array $memo = [];
 
+    /** Answers to a bot: the page as usual, a 403, a notice instead of the page, or the page with a source note. */
+    public const ANSWER_NORMAL = 'normal';
+    public const ANSWER_BLOCK = 'block';
+    public const ANSWER_NOTICE = 'notice';
+    public const ANSWER_MARK = 'mark';
+    public const ANSWERS = [self::ANSWER_NORMAL, self::ANSWER_BLOCK, self::ANSWER_NOTICE, self::ANSWER_MARK];
+
     /**
-     * @return array<string,array{robots:?bool,block:?bool}> keyed by `category:<name>` and `bot:<token>`
+     * @return array<string,array{robots:?bool,answer:?string}> keyed by `category:<name>` and `bot:<token>`
      */
     public function forSite(int $siteId): array
     {
@@ -36,7 +44,7 @@ class Rules extends Component
             foreach ((new Query())->from(Install::RULES)->where(['siteId' => $siteId])->all() as $row) {
                 $rules[$row['ruleKey']] = [
                     'robots' => $row['robots'] === null ? null : (bool)$row['robots'],
-                    'block' => $row['block'] === null ? null : (bool)$row['block'],
+                    'answer' => in_array($row['answer'], self::ANSWERS, true) ? $row['answer'] : null,
                 ];
             }
             $this->memo[$siteId] = $rules;
@@ -47,23 +55,28 @@ class Rules extends Component
     /**
      * What applies to a bot on a site: its own setting where it has one, otherwise the one of its category.
      *
-     * @return array{robots:bool,block:bool}
+     * `block` is short for answer = block (403).
+     *
+     * @return array{robots:bool,answer:string,block:bool}
      */
     public function effective(int $siteId, string $bot): array
     {
         $rules = $this->forSite($siteId);
         $category = Bots::category($bot);
-        $own = $rules["bot:$bot"] ?? ['robots' => null, 'block' => null];
-        $cat = $rules["category:$category"] ?? ['robots' => null, 'block' => null];
+        $own = $rules["bot:$bot"] ?? ['robots' => null, 'answer' => null];
+        $cat = $rules["category:$category"] ?? ['robots' => null, 'answer' => null];
+        // tokens that exist only in robots.txt never send a request
+        $answer = !empty(Bots::LIST[$bot]['robotsOnly']) ? self::ANSWER_NORMAL : ($own['answer'] ?? $cat['answer'] ?? self::ANSWER_NORMAL);
         return [
             // tools that do not read robots.txt are never listed there
             'robots' => empty(Bots::LIST[$bot]['noRobots']) && ($own['robots'] ?? $cat['robots'] ?? false),
-            'block' => $own['block'] ?? $cat['block'] ?? false,
+            'answer' => $answer,
+            'block' => $answer === self::ANSWER_BLOCK,
         ];
     }
 
     /**
-     * @param array<string,array{robots:?bool,block:?bool}> $rules
+     * @param array<string,array{robots:?bool,answer:?string}> $rules
      */
     public function save(int $siteId, array $rules): void
     {
@@ -72,14 +85,14 @@ class Rules extends Component
         try {
             Db::delete(Install::RULES, ['siteId' => $siteId]);
             foreach ($rules as $key => $rule) {
-                if ($rule['robots'] === null && $rule['block'] === null) {
+                if ($rule['robots'] === null && $rule['answer'] === null) {
                     continue;
                 }
                 Db::insert(Install::RULES, [
                     'siteId' => $siteId,
                     'ruleKey' => $key,
                     'robots' => $rule['robots'],
-                    'block' => $rule['block'],
+                    'answer' => $rule['answer'],
                 ]);
             }
             $transaction->commit();
@@ -233,26 +246,38 @@ class Rules extends Component
     // -------------------------------------------------------------------------
 
     /**
-     * @return array{serveRobots:bool,robotsBase:string,imprintUrl:string}
+     * The notice and source note texts are the examples in the language of the site until someone changes them.
+     *
+     * @return array{serveRobots:bool,robotsBase:string,imprintUrl:string,noticeText:string,markText:string}
      */
     public function site(int $siteId): array
     {
         $row = (new Query())->from(Install::SITES)->where(['siteId' => $siteId])->one();
+        $language = Craft::$app->getSites()->getSiteById($siteId)?->language;
         return [
             'serveRobots' => (bool)($row['serveRobots'] ?? false),
             'robotsBase' => (string)($row['robotsBase'] ?? "User-agent: *\nDisallow:"),
             'imprintUrl' => (string)($row['imprintUrl'] ?? ''),
+            'noticeText' => trim((string)($row['noticeText'] ?? '')) ?: Notices::exampleNotice($language),
+            'markText' => trim((string)($row['markText'] ?? '')) ?: Notices::exampleMark($language),
         ];
     }
 
-    public function saveSite(int $siteId, bool $serveRobots, string $robotsBase, string $imprintUrl): void
+    public function saveSite(int $siteId, bool $serveRobots, string $robotsBase, string $imprintUrl, ?string $noticeText = null, ?string $markText = null): void
     {
-        Db::upsert(Install::SITES, [
+        $row = [
             'siteId' => $siteId,
             'serveRobots' => $serveRobots,
             'robotsBase' => $robotsBase,
             'imprintUrl' => $imprintUrl ?: null,
-        ]);
+        ];
+        if ($noticeText !== null) {
+            $row['noticeText'] = trim($noticeText) ?: null;
+        }
+        if ($markText !== null) {
+            $row['markText'] = trim($markText) ?: null;
+        }
+        Db::upsert(Install::SITES, $row);
         Craft::$app->getCache()->delete(self::CACHE_ROBOTS_SITES);
     }
 

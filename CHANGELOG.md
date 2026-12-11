@@ -13,6 +13,14 @@ All notable changes to this project are documented in this file. The format is b
   but apart from the AI totals. Requests from the server itself are not counted.
 - Pro: a 403 for scraper tools, per category or per tool. They do not read robots.txt, so they never appear there; the
   server rules include them.
+- Pro: two more answers to a bot, per category or per bot: «Notice instead of the page» (a copyright notice with a link
+  to the original, for the bot and whoever runs it) and «Page with source note» (the page as usual, with a paragraph
+  at the end of the main content that names the source – for the visitors of a site that copies it). Both texts can
+  be changed per site, with placeholders; the examples come in the language of the site. Never cached, never shown to
+  people visiting the site.
+
+### Changed
+- Pro: the switch «Block with 403» on the rules page is now the choice «Answer». Existing 403 rules are kept.
 
 ## 1.2.0 - 2026-12-11
 

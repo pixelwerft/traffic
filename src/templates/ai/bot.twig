@@ -19,7 +19,7 @@
     {% endif %}
     {% if rule %}
       {% if not (info.noRobots ?? false) %}· {{ 'robots.txt:'|t('traffic') }} <strong>{{ rule.robots ? 'disallowed'|t('traffic') : 'allowed'|t('traffic') }}</strong>{% endif %}
-      · {{ '403:'|t('traffic') }} <strong>{{ rule.block ? 'on'|t('traffic') : 'off'|t('traffic') }}</strong>
+      · {{ 'Answer:'|t('traffic') }} <strong>{{ {normal: 'The page as usual'|t('traffic'), block: 'Block (403)'|t('traffic'), notice: 'Notice instead of the page'|t('traffic'), mark: 'Page with source note'|t('traffic')}[rule.answer] }}</strong>
     {% endif %}
   </p>
 

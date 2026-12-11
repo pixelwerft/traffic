@@ -11,8 +11,10 @@ use craft\db\Table;
  * - `traffic_ai_daily`: one row per day, site and combination of kind, category, agent, path and status code, with
  *   counters. No IP addresses, no user agents beyond the name of the bot, no cookies.
  * - `traffic_ai_hourly`: requests of AI bots per hour, site and bot, without paths – for the time of day.
- * - `traffic_ai_rules`: the AI rules per site (robots.txt and 403, per category and per bot).
- * - `traffic_sites`: per site, whether the plugin serves robots.txt and the text it starts with.
+ * - `traffic_ai_rules`: the AI rules per site (robots.txt and the answer – normal, 403, notice, source note – per
+ *   category and per bot).
+ * - `traffic_sites`: per site, whether the plugin serves robots.txt and the text it starts with, and the texts of the
+ *   notice and the source note.
  */
 class Install extends Migration
 {
@@ -53,7 +55,8 @@ class Install extends Migration
             'ruleKey' => $this->string(80)->notNull(),
             // null: as the category says (bots) or off (categories)
             'robots' => $this->boolean()->null(),
-            'block' => $this->boolean()->null(),
+            // normal, block, notice, mark; null: as the category says (bots) or normal (categories)
+            'answer' => $this->string(16)->null(),
             'dateCreated' => $this->dateTime()->notNull(),
             'dateUpdated' => $this->dateTime()->notNull(),
             'uid' => $this->uid(),
@@ -67,6 +70,8 @@ class Install extends Migration
             'serveRobots' => $this->boolean()->notNull()->defaultValue(false),
             'robotsBase' => $this->text()->null(),
             'imprintUrl' => $this->string(255)->null(),
+            'noticeText' => $this->text()->null(),
+            'markText' => $this->text()->null(),
             'dateCreated' => $this->dateTime()->notNull(),
             'dateUpdated' => $this->dateTime()->notNull(),
             'uid' => $this->uid(),

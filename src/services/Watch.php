@@ -8,6 +8,7 @@ use craft\helpers\Db;
 use craft\web\Response;
 use DateTime;
 use pixelwerft\traffic\helpers\Bots;
+use pixelwerft\traffic\helpers\Notices;
 use pixelwerft\traffic\helpers\Referrals;
 use pixelwerft\traffic\migrations\Install;
 use pixelwerft\traffic\Traffic;
@@ -53,14 +54,33 @@ class Watch extends Component
         }
         if ($bot !== null) {
             $disallowed = false;
-            $blocked = false;
+            $answer = Rules::ANSWER_NORMAL;
             // robots.txt itself stays open, so a bot can read what it is asked to do
             if ($control && $path !== '/robots.txt') {
                 $rule = Traffic::$plugin->rules->effective($site->id, $bot);
                 $disallowed = $rule['robots'];
-                $blocked = $rule['block'];
+                $answer = $rule['answer'];
             }
+            $blocked = $answer === Rules::ANSWER_BLOCK;
             $category = Bots::category($bot) ?? Bots::TRAINING;
+
+            if ($answer === Rules::ANSWER_NOTICE) {
+                if ($settings->aiWatch) {
+                    $this->record($site->id, self::KIND_CRAWLER, $category, $bot, $path, 200, $disallowed, false);
+                }
+                $response = Craft::$app->getResponse();
+                $this->noCache($response);
+                $response->setStatusCode(200);
+                $response->format = Response::FORMAT_RAW;
+                $response->getHeaders()->set('Content-Type', 'text/html; charset=utf-8');
+                $text = Notices::fill(Traffic::$plugin->rules->site($site->id)['noticeText'], $this->placeholders($site));
+                $response->content = Notices::page($text, $this->pageUrl(), $site->language);
+                Craft::$app->end();
+            }
+
+            if ($answer === Rules::ANSWER_MARK) {
+                $this->markAfterPrepare($site);
+            }
 
             if ($blocked) {
                 if ($settings->aiWatch) {
@@ -86,6 +106,68 @@ class Watch extends Component
                 $this->recordAfterSend($site->id, self::KIND_REFERRAL, self::CATEGORY_REFERRAL, $service, $path, false);
             }
         }
+    }
+
+    /**
+     * The page as usual, with the source note before the end of the main content – only for a successful HTML page.
+     */
+    private function markAfterPrepare(\craft\models\Site $site): void
+    {
+        $response = Craft::$app->getResponse();
+        $this->noCache($response);
+        $response->on(\yii\web\Response::EVENT_AFTER_PREPARE, function(Event $event) use ($site) {
+            /** @var \yii\web\Response $response */
+            $response = $event->sender;
+            $type = (string)$response->getHeaders()->get('Content-Type', '');
+            if ($response->getStatusCode() !== 200 || !is_string($response->content) || ($type !== '' && !str_contains($type, 'text/html'))) {
+                return;
+            }
+            $text = Notices::fill(Traffic::$plugin->rules->site($site->id)['markText'], $this->placeholders($site));
+            $response->content = Notices::mark($response->content, $text, $this->pageUrl());
+            // templates may have set their own cache headers in the meantime
+            $this->noCache($response);
+        });
+    }
+
+    /**
+     * A notice or a marked page must never be kept by a cache and then served to people: no-store for browsers,
+     * proxies and CDNs, and Blitz (if installed) told not to cache this request.
+     */
+    private function noCache(\yii\web\Response $response): void
+    {
+        $headers = $response->getHeaders();
+        $headers->set('Cache-Control', 'no-store, private');
+        $headers->set('Pragma', 'no-cache');
+        $headers->remove('Expires');
+        $blitz = 'putyourlightson\\blitz\\Blitz';
+        if (class_exists($blitz)) {
+            try {
+                $blitz::$plugin->generateCache->options->cachingEnabled = false;
+            } catch (\Throwable $e) {
+                Craft::warning('Could not switch off Blitz for a bot answer: ' . $e->getMessage(), __METHOD__);
+            }
+        }
+    }
+
+    /**
+     * @return array{domain:string,url:string,site:string,date:string}
+     */
+    private function placeholders(\craft\models\Site $site): array
+    {
+        return [
+            'domain' => (string)Craft::$app->getRequest()->getHostName(),
+            'url' => $this->pageUrl(),
+            'site' => (string)$site->getName(),
+            'date' => Craft::$app->getFormatter()->asDate('now', 'short'),
+        ];
+    }
+
+    /**
+     * The address of the requested page, without query string.
+     */
+    private function pageUrl(): string
+    {
+        return (string)strtok(Craft::$app->getRequest()->getAbsoluteUrl(), '?');
     }
 
     /**

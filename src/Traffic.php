@@ -55,7 +55,7 @@ class Traffic extends Plugin
 
     public static Traffic $plugin;
 
-    public string $schemaVersion = '1.2.0';
+    public string $schemaVersion = '1.3.0';
     public bool $hasCpSettings = true;
     public bool $hasReadOnlyCpSettings = true;
 
@@ -189,9 +189,9 @@ class Traffic extends Plugin
         return !$this->isPro() && count(Craft::$app->getSites()->getAllSites()) > 1;
     }
 
-    public static function t(string $message, array $params = []): string
+    public static function t(string $message, array $params = [], ?string $language = null): string
     {
-        return Craft::t('traffic', $message, $params);
+        return Craft::t('traffic', $message, $params, $language);
     }
 
     /**
