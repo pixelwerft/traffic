@@ -125,7 +125,6 @@
   {{ forms.autosuggestField({
     label: sites|length > 1 ? 'GA4 property ID for {site}'|t('traffic', { site: site.name|t('site') }) : 'GA4 property ID'|t('traffic'),
     instructions: loop.first ? 'The number under Admin → Property details in GA4 (not the measurement ID G-…). May be an environment variable.'|t('traffic') : null,
-    tip: not plugin('traffic').siteAllowed(site.id) ? 'Shown with Traffic Pro.'|t('traffic') : null,
     name: 'ga4PropertyIds[' ~ site.handle ~ ']', value: settings.ga4PropertyIds[site.handle] ?? '',
     suggestEnvVars: true,
     disabled: 'ga4PropertyIds' in overridden,

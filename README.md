@@ -17,14 +17,16 @@ category.
 | Google Analytics 4 dashboard widgets | ✓ | ✓ |
 | Page performance in the sidebar of the edit screen | ✓ | ✓ |
 | Request log: time and IP address of each bot request | ✓ | ✓ |
-| Sites | primary site | all sites |
+| All sites of the installation | ✓ | ✓ |
+| Flag for bots that ignore robots.txt | ✓ | ✓ |
 | AI rules: robots.txt and an answer (403, copyright notice, source note) per bot and category | – | ✓ |
+| Source notes in variants with a reference, «Traces» | – | ✓ |
+| Exceptions for partners (key or IP address) | – | ✓ |
 | Server rules for Apache, Nginx and Cloudflare | – | ✓ |
-| Flag for bots that ignore robots.txt | – | ✓ |
 
-Lite counts AI requests on every site from the start, so the figures of the other sites are there right after an
-upgrade. Switching back to Lite keeps the AI rules in the database; they are just no longer applied. Both editions
-can be tried for free on development and staging environments.
+Every figure is free: Pro adds the measures, not the insight. Switching back to Lite keeps the AI rules in the
+database; they are just no longer applied. Both editions can be tried for free on development and staging
+environments.
 
 ## Google Analytics 4
 

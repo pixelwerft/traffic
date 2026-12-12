@@ -26,14 +26,16 @@ from `composer.json`; descriptions and URLs are not synced again afterwards, so 
 | **AI watch** – AI bots by category, visits from AI services, «AI» page, AI figures per page | ✓ | ✓ |
 | **Google Analytics 4** – dashboard widgets (overview, report, ranking) | ✓ | ✓ |
 | **Page performance** in the sidebar of the edit screen | ✓ | ✓ |
+| **Request log** – time and IP address of each bot request (off by default) | ✓ | ✓ |
 | Colour schemes, navigation item on demand, permissions | ✓ | ✓ |
-| **Sites** | primary site | all sites (multi-site analytics) |
-| **AI control** – disallow per bot and category in robots.txt, 403, robots.txt served by the plugin | – | ✓ |
+| **All sites** of the installation (multi-site analytics) | ✓ | ✓ |
+| Flag for bots that ignore robots.txt | ✓ | ✓ |
+| **AI control** – robots.txt, 403, copyright notice or source note per bot and category, robots.txt served by the plugin | – | ✓ |
+| **Traces** – source notes in variants with a reference that shows where a copy came from | – | ✓ |
+| **Exceptions** – let partners through with a secret key or by IP address | – | ✓ |
 | **Server rules** – the 403 rules for Apache, Nginx and Cloudflare, also for cached pages | – | ✓ |
-| Flag for bots that ignore robots.txt | – | ✓ |
 
-Lite counts AI requests on every site from the start, so the figures of the other sites are already there after an
-upgrade to Pro.
+Every figure is free. Pro adds the measures against bots and scrapers.
 
 ## Short description
 
@@ -59,16 +61,21 @@ what AI bots may do – per bot and per category, in robots.txt and with a 403.
   and 17 ranked lists (top pages, sources, search engines, countries, devices, downloads, key events, …).
 - **Page performance in the edit screen** – views, users, engagement, trend and top sources of the page, plus the AI
   bots that read it. For entries, categories and every element with a URL.
+- **Request log** – optional: time, IP address, page, answer and user agent of every bot request, in
+  `storage/logs`, deleted after a set number of days. The newest requests show on the page of each bot.
+- **Every site** of the installation, and bots that ignore robots.txt are flagged.
 
 ### Pro
 
-- **AI control** – disallow AI bots in robots.txt and block them with a 403, per bot and per category, per site.
-  Refuse AI training without leaving Google or Apple search (`Google-Extended`, `Applebot-Extended`). Rules are kept in
-  the database, so they can be changed on a live server.
+- **AI control** – disallow AI bots in robots.txt, and answer them with a 403, a copyright notice or the page with a
+  source note, per bot and per category, per site – also right on the page of a bot. Refuse AI training without
+  leaving Google or Apple search (`Google-Extended`, `Applebot-Extended`). Rules are kept in the database, so they can
+  be changed on a live server.
+- **Traces** – source notes in variants and with a reference (visible and hidden); paste a text from another site and
+  see which bot fetched which page, and when.
+- **Exceptions** – let a partner through whatever the rules say, with a secret key in a header or by IP address.
 - **Block on the server** – the 403 rules as Apache, Nginx and Cloudflare configuration, so cached pages are covered too.
 - **robots.txt** served by the plugin, or the AI part in your own template with `{{ trafficAiRobots() }}`.
-- **Bots that ignore robots.txt** are flagged.
-- **Multi-site** – analytics and AI figures for every site of the installation.
 
 ### Honest limits
 

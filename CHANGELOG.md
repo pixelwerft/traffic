@@ -27,6 +27,9 @@ All notable changes to this project are documented in this file. The format is b
   default). The page of a bot lists the newest 100; in Pro, an address becomes an exception with one click.
 
 ### Changed
+- Every figure is free now: Lite shows all sites of the installation (AI page, widgets, sidebar) and flags bots that
+  keep crawling although robots.txt disallows them. Pro is for the measures: rules, answers, traces, exceptions and
+  server rules.
 - The help text of «Apply the AI rules» names the new answers.
 
 ## 1.3.0 - 2026-12-11

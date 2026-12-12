@@ -72,11 +72,10 @@ class Traffic extends Plugin
     }
 
     /**
-     * Lite (free): AI watch, GA4 widgets and the sidebar block, for the primary site.
-     * Pro: AI control (robots.txt, 403, the flag for bots that ignore robots.txt) and every site.
+     * Lite (free): every figure – AI watch, request log, GA4 widgets and the sidebar block, for every site.
+     * Pro: the measures – AI rules (robots.txt, 403, notice, source note), traces, exceptions and server rules.
      *
-     * Switching editions never loses data: AI requests are counted on every site in both editions, and the AI rules
-     * stay in the database – Lite only stops applying them.
+     * Switching editions never loses data: the AI rules stay in the database – Lite only stops applying them.
      */
     public static function editions(): array
     {
@@ -174,22 +173,6 @@ class Traffic extends Plugin
     public function isPro(): bool
     {
         return $this->is(self::EDITION_PRO);
-    }
-
-    /**
-     * Whether the figures of a site may be shown: every site in Pro, the primary site in Lite.
-     */
-    public function siteAllowed(int $siteId): bool
-    {
-        return $this->isPro() || $siteId === Craft::$app->getSites()->getPrimarySite()->id;
-    }
-
-    /**
-     * Whether the installation has sites that only Pro shows.
-     */
-    public function hasLockedSites(): bool
-    {
-        return !$this->isPro() && count(Craft::$app->getSites()->getAllSites()) > 1;
     }
 
     public static function t(string $message, array $params = [], ?string $language = null): string
@@ -362,7 +345,6 @@ class Traffic extends Plugin
             }
             $event->html .= Craft::$app->getView()->renderTemplate('traffic/_sidebar/block', [
                 'element' => $page,
-                'locked' => !$this->siteAllowed($page->siteId),
             ]);
         });
     }
