@@ -30,6 +30,12 @@ class Watch extends Component
     public const KIND_REFERRAL = 'referral';
     public const CATEGORY_REFERRAL = 'referral';
 
+    /**
+     * Search of the «AI» pages: a bot or service (name or vendor) or a page (part of the path). Set by the controller;
+     * every report below then only counts the matching rows.
+     */
+    public ?string $search = null;
+
     public function handleRequest(): void
     {
         $settings = Traffic::$plugin->getSettings();
@@ -332,10 +338,65 @@ class Watch extends Component
 
     private function base(?int $siteId, string $from, string $to): Query
     {
-        return (new Query())
+        $query = (new Query())
             ->from(Install::DAILY)
             ->where(['between', 'date', $from, $to])
             ->andFilterWhere(['siteId' => $siteId]);
+        if ($this->search !== null) {
+            $query->andWhere(['or', $this->like('agent'), ['agent' => $this->vendorTokens()], $this->like('path')]);
+        }
+        return $query;
+    }
+
+    /**
+     * Case-insensitive «contains» on MySQL, MariaDB and PostgreSQL.
+     */
+    private function like(string $column): array
+    {
+        return [Craft::$app->getDb()->getIsPgsql() ? 'ilike' : 'like', $column, $this->search];
+    }
+
+    /**
+     * Bots whose vendor matches the search («OpenAI» finds GPTBot, ChatGPT-User, OAI-SearchBot).
+     *
+     * @return string[]
+     */
+    private function vendorTokens(): array
+    {
+        $tokens = [];
+        foreach (Bots::LIST as $token => $bot) {
+            if (isset($bot['vendor']) && mb_stripos($bot['vendor'], (string)$this->search) !== false) {
+                $tokens[] = $token;
+            }
+        }
+        return $tokens ?: ['-'];
+    }
+
+    /**
+     * For the hourly table, which has no pages: the bots that match the search in the daily rows.
+     *
+     * @return string[]|null null without a search
+     */
+    private function searchAgents(?int $siteId, string $from, string $to): ?array
+    {
+        if ($this->search === null) {
+            return null;
+        }
+        return $this->base($siteId, $from, $to)->select(['agent'])->distinct()->column() ?: ['-'];
+    }
+
+    /**
+     * The rows behind the figures, for the CSV export.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public function exportRows(?int $siteId, string $from, string $to, ?string $agent = null): array
+    {
+        return $this->base($siteId, $from, $to)
+            ->select(['date', 'siteId', 'kind', 'category', 'agent', 'path', 'statusCode', 'hits', 'disallowedHits', 'blockedHits'])
+            ->andFilterWhere(['agent' => $agent])
+            ->orderBy(['date' => SORT_ASC, 'siteId' => SORT_ASC, 'kind' => SORT_ASC, 'agent' => SORT_ASC, 'path' => SORT_ASC])
+            ->all();
     }
 
     /**
@@ -452,6 +513,7 @@ class Watch extends Component
             ->select(['date', 'hour', 'category', 'hits' => 'SUM([[hits]])'])
             ->where(['between', 'date', $from, $to])
             ->andFilterWhere(['siteId' => $siteId, 'agent' => $agent])
+            ->andFilterWhere(['agent' => $this->searchAgents($siteId, $from, $to)])
             ->groupBy(['date', 'hour', 'category'])
             ->all();
 

@@ -1,22 +1,39 @@
-{# Site and date range. Expects `site` (null: all sites), `days`, `ranges` and `baseUrl`. #}
+{# Site, search, date range with presets, CSV export. Expects `site` (null: all sites), `from`, `to`, `search`,
+   `params` (the current filters), `presets` and `baseUrl`; optional `exportParams` (e.g. the bot). #}
 {% set allSites = craft.app.sites.allSites %}
-<form class="tr-filters" method="get" action="{{ url(baseUrl) }}">
-  {% if allSites|length > 1 %}
-    <div class="select">
-      <select name="site" onchange="this.form.submit()" aria-label="{{ 'Site'|t('traffic') }}">
-        <option value="all">{{ 'All sites'|t('traffic') }}</option>
-        {% for s in allSites %}
-          <option value="{{ s.handle }}" {{ site and site.id == s.id ? 'selected' }}>{{ s.name|t('site') }}</option>
-        {% endfor %}
-      </select>
+<form class="tr-filters tr-filterbar" method="get" action="{{ url(baseUrl) }}">
+  <div class="tr-filter-row">
+    {% if allSites|length > 1 %}
+      <div class="select">
+        <select name="site" onchange="this.form.submit()" aria-label="{{ 'Site'|t('traffic') }}">
+          <option value="all">{{ 'All sites'|t('traffic') }}</option>
+          {% for s in allSites %}
+            <option value="{{ s.handle }}" {{ site and site.id == s.id ? 'selected' }}>{{ s.name|t('site') }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endif %}
+    <div class="tr-filter-search">
+      <input type="search" name="q" value="{{ search }}" class="text fullwidth" autocomplete="off"
+        placeholder="{{ 'Search by bot / vendor / service / page'|t('traffic') }}" aria-label="{{ 'Search'|t('traffic') }}">
     </div>
-  {% endif %}
-  <div class="select">
-    <select name="days" onchange="this.form.submit()" aria-label="{{ 'Date range'|t('traffic') }}">
-      {% for r in ranges %}
-        <option value="{{ r }}" {{ r == days ? 'selected' }}>{{ 'Last {n} days'|t('traffic', { n: r }) }}</option>
-      {% endfor %}
-    </select>
+    <div class="tr-filter-date">
+      <label for="tr-from">{{ 'From'|t('traffic') }}</label>
+      <input type="date" id="tr-from" name="from" value="{{ from }}" max="{{ to }}" class="text" onchange="this.form.submit()">
+    </div>
+    <div class="tr-filter-date">
+      <label for="tr-to">{{ 'To'|t('traffic') }}</label>
+      <input type="date" id="tr-to" name="to" value="{{ to }}" min="{{ from }}" max="{{ now|date('Y-m-d') }}" class="text" onchange="this.form.submit()">
+    </div>
+    <button type="submit" class="btn submit">{{ 'Filter'|t('traffic') }}</button>
+    {% if search %}
+      <a class="btn" href="{{ url(baseUrl, params|filter((v, k) => k != 'q')) }}">{{ 'Reset'|t('traffic') }}</a>
+    {% endif %}
+    <a class="btn tr-filter-export" href="{{ actionUrl('traffic/ai/export', params|merge(exportParams ?? {})) }}">{{ 'Export CSV'|t('traffic') }}</a>
   </div>
-  <noscript><button class="btn">{{ 'Show'|t('traffic') }}</button></noscript>
+  <div class="tr-presets">
+    {% for key, p in presets %}
+      <a class="btn small {{ p.from == from and p.to == to ? 'active' }}" href="{{ url(baseUrl, params|merge({ from: p.from, to: p.to })) }}">{{ p.label }}</a>
+    {% endfor %}
+  </div>
 </form>

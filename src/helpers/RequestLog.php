@@ -64,11 +64,11 @@ final class RequestLog
      *
      * @return array<int,array{time:DateTime,site:string,ip:string,bot:string,answer:string,path:string,ua:string,exception:?string}>
      */
-    public static function read(string $bot, ?string $siteHandle, string $from, int $limit = 100): array
+    public static function read(string $bot, ?string $siteHandle, string $from, int $limit = 100, ?string $to = null, ?string $search = null): array
     {
         $rows = [];
         $tz = self::timeZone();
-        $day = new DateTime('now', $tz);
+        $day = new DateTime($to ?? 'now', $tz);
         $stop = new DateTime($from, $tz);
         while ($day->format('Y-m-d') >= $stop->format('Y-m-d') && count($rows) < $limit) {
             $file = self::dir() . DIRECTORY_SEPARATOR . self::PREFIX . $day->format('Y-m-d') . '.log';
@@ -78,6 +78,9 @@ final class RequestLog
                         continue;
                     }
                     if ($siteHandle !== null && $m[2] !== $siteHandle) {
+                        continue;
+                    }
+                    if ($search !== null && $search !== '' && mb_stripos($m[3] . ' ' . $m[6] . ' ' . $m[7], $search) === false) {
                         continue;
                     }
                     $extra = json_decode($m[7], true) ?: [];

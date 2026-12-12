@@ -79,6 +79,10 @@ Reports are cached (one hour by default).
 - The **«AI» page** shows the requests per day and category, the split into automated requests and requests triggered
   by people, the **time of day** (a bar per hour and a grid of weekday and hour), every bot with its rhythm, the most
   read pages, the status codes bots get (e.g. 404s) and the visits from AI services with their landing pages.
+- **Filters** on the «AI» page and the page of a bot: site, a search (bot, vendor, service or part of a path – «OpenAI»
+  finds GPTBot, ChatGPT-User and OAI-SearchBot), a date range from/to with presets (this month, last month, last 90
+  days, this year) and **CSV export** of the rows behind the figures (per day, site, bot or service, page and status
+  code).
 - The **rhythm** of a bot says whether it comes regularly around the same hour («Regular, mostly 04:00–05:00 – on 27 of
   30 days»), all day long or now and then. The page of a bot shows its time of day, rhythm, last request and the
   pages it read.

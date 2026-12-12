@@ -3,7 +3,7 @@
 
 {% set title = bot %}
 {% set selectedSubnavItem = 'ai' %}
-{% set crumbs = [{ label: 'AI'|t('traffic'), url: url('traffic/ai', { site: site ? site.handle : 'all', days: days }) }] %}
+{% set crumbs = [{ label: 'AI'|t('traffic'), url: url('traffic/ai', params|filter((v, k) => k != 'q')) }] %}
 
 {% set answerLabels = {
   normal: 'The page as usual'|t('traffic'),
@@ -14,7 +14,7 @@
 
 {% block content %}
   {% include 'traffic/_includes/styles' %}
-  {% include 'traffic/_includes/filters' with { baseUrl: 'traffic/ai/bot/' ~ bot } %}
+  {% include 'traffic/_includes/filters' with { baseUrl: 'traffic/ai/bot/' ~ bot, exportParams: { bot: bot } } %}
 
   <p class="tr-note">
     {{ info.vendor }} · <span class="tr-pill {{ info.category }}" title="{{ catInfo[info.category] }}">{{ catLabels[info.category] }}</span>
@@ -34,7 +34,7 @@
     <form method="post" accept-charset="UTF-8" class="tr-bot-answer">
       {{ csrfInput() }}
       {{ actionInput('traffic/rules/save-bot') }}
-      {{ redirectInput('traffic/ai/bot/' ~ bot ~ '?site=' ~ site.handle ~ '&days=' ~ days) }}
+      {{ redirectInput(url('traffic/ai/bot/' ~ bot, params)) }}
       {{ hiddenInput('siteId', site.id) }}
       {{ hiddenInput('bot', bot) }}
       <label for="tr-answer">{{ 'Answer to {bot} on {site}'|t('traffic', { bot: bot, site: site.name|t('site') }) }}</label>

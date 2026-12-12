@@ -26,6 +26,10 @@ All notable changes to this project are documented in this file. The format is b
   scraper tool, one file per day in `storage/logs/traffic-bots-<date>.log`, kept for a set number of days (30 by
   default). The page of a bot lists the newest 100; in Pro, an address becomes an exception with one click.
 
+- Filters on the «AI» page and the page of a bot: a search (bot, vendor, service or page), a date range from/to with
+  presets (this month, last month, last 90 days, this year) instead of the fixed ranges, and CSV export of the rows
+  behind the figures. Links of older versions (`days=`) still work.
+
 ### Changed
 - Every figure is free now: Lite shows all sites of the installation (AI page, widgets, sidebar) and flags bots that
   keep crawling although robots.txt disallows them. Pro is for the measures: rules, answers, traces, exceptions and

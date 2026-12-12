@@ -52,7 +52,7 @@
     <div class="tr-callout tr-warning" role="note">
       <strong>{{ 'Disallowed in robots.txt, but still crawling:'|t('traffic') }}</strong>
       {% for b in report.disallowedBots %}
-        <a href="{{ url('traffic/ai/bot/' ~ b.agent, { site: siteParam, days: days }) }}">{{ b.agent }}</a> ({{ b.disallowed|number }}){{ not loop.last ? ',' }}
+        <a href="{{ url('traffic/ai/bot/' ~ b.agent, params|filter((v, k) => k != 'q')) }}">{{ b.agent }}</a> ({{ b.disallowed|number }}){{ not loop.last ? ',' }}
       {% endfor %}
       <p class="tr-note">{{ 'A bot that ignores robots.txt may also fake its user agent. Blocking it with a 403 helps for requests that reach Craft; the reliable place is the CDN or firewall in front of the site.'|t('traffic') }}</p>
     </div>
@@ -89,7 +89,7 @@
           <tbody>
           {% for b in report.byBot %}
             <tr>
-              <td><a class="nowrap" href="{{ url('traffic/ai/bot/' ~ b.agent, { site: siteParam, days: days }) }}">{{ b.agent }}</a><br><span class="light smalltext">{{ bots[b.agent].vendor ?? '' }}</span>
+              <td><a class="nowrap" href="{{ url('traffic/ai/bot/' ~ b.agent, params|filter((v, k) => k != 'q')) }}">{{ b.agent }}</a><br><span class="light smalltext">{{ bots[b.agent].vendor ?? '' }}</span>
                 {% if rhythm[b.agent] is defined %}<br><span class="light smalltext">{% include 'traffic/_includes/rhythm' with { r: rhythm[b.agent] } only %}</span>{% endif %}</td>
               <td><span class="tr-pill {{ b.category }}" title="{{ catInfo[b.category] ?? '' }}">{{ catLabels[b.category] ?? b.category }}</span>
                 {% if b.blocked %}<span class="tr-pill alert">{{ 'blocked'|t('traffic') }}</span>{% endif %}
