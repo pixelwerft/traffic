@@ -6,7 +6,12 @@
 .tr-card .tr-figure { font-size: 26px; font-weight: 600; line-height: 1.2; }
 .tr-card .tr-label { color: var(--gray-550); font-size: 12px; }
 .tr-card.tr-alert { background: var(--red-050); }
-.tr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px; }
+.tr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }
+.tr-grid > * { min-width: 0; overflow-x: auto; }
+@media (max-width: 999px) { .tr-grid { grid-template-columns: minmax(0, 1fr); } }
+.tr-main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.tr-main > * { min-width: 0; }
+@media (max-width: 1199px) { .tr-main { grid-template-columns: minmax(0, 1fr); } }
 .tr-bar { position: relative; height: 6px; background: var(--gray-100); border-radius: 3px; min-width: 60px; }
 .tr-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--blue-500); }
 .tr-bar.training span { background: #7c3aed; }

@@ -58,77 +58,28 @@
     </div>
   {% endif %}
 
-  <h2>{{ 'Per day'|t('traffic') }}</h2>
-  {% set max = max(report.days|map(d => d.total)|merge([1])) %}
-  <div class="tr-days" role="img" aria-label="{{ 'Requests of AI bots per day'|t('traffic') }}">
-    {% for date, d in report.days %}
-      <div class="tr-day" title="{{ date|date('short') }}: {{ d.total|number }}">
-        {% for cat in categories %}
-          {% if d[cat] %}<i class="{{ cat }}" style="height: {{ (d[cat] / max * 100)|round(2) }}%"></i>{% endif %}
-        {% endfor %}
-      </div>
-    {% endfor %}
-  </div>
-  <div class="tr-legend">
-    {% for cat in categories %}<span class="tr-help" title="{{ catInfo[cat] }}"><i style="background: {{ {training: '#7c3aed', search: '#14b8a6', user: '#f59e0b', scraper: '#64748b'}[cat] }}"></i>{{ catLabels[cat] }}</span>{% endfor %}
-  </div>
-
-  <h2 style="margin-top: 28px;">{{ 'Time of day'|t('traffic') }}</h2>
-  {% include 'traffic/_includes/hours' %}
-
-  <div class="tr-grid" style="margin-top: 28px;">
-    <section>
-      <h2>{{ 'Bots'|t('traffic') }}</h2>
-      {% if report.byBot|length %}
-        {% set top = report.byBot|first.hits %}
-        <table class="data fullwidth">
-          <thead><tr>
-            <th>{{ 'Bot'|t('traffic') }}</th><th>{{ 'Category'|t('traffic') }}</th>
-            <th class="tr-num">{{ 'Requests'|t('traffic') }}</th><th class="tr-num">{{ 'Pages'|t('traffic') }}</th><th></th>
-          </tr></thead>
-          <tbody>
-          {% for b in report.byBot %}
-            <tr>
-              <td><a class="nowrap" href="{{ url('traffic/ai/bot/' ~ b.agent, params|filter((v, k) => k != 'q')) }}">{{ b.agent }}</a><br><span class="light smalltext">{{ bots[b.agent].vendor ?? '' }}</span>
-                {% if rhythm[b.agent] is defined %}<br><span class="light smalltext">{% include 'traffic/_includes/rhythm' with { r: rhythm[b.agent] } only %}</span>{% endif %}</td>
-              <td><span class="tr-pill {{ b.category }}" title="{{ catInfo[b.category] ?? '' }}">{{ catLabels[b.category] ?? b.category }}</span>
-                {% if b.blocked %}<span class="tr-pill alert">{{ 'blocked'|t('traffic') }}</span>{% endif %}
-                {% if b.disallowed %}<span class="tr-pill alert">{{ 'ignores robots.txt'|t('traffic') }}</span>{% endif %}</td>
-              <td class="tr-num">{{ b.hits|number }}</td>
-              <td class="tr-num">{{ b.pages|number }}</td>
-              <td style="width: 25%"><div class="tr-bar {{ b.category }}"><span style="width: {{ (b.hits / top * 100)|round(1) }}%"></span></div></td>
-            </tr>
+  <div class="tr-main">
+    <div>
+    <h2>{{ 'Per day'|t('traffic') }}</h2>
+    {% set max = max(report.days|map(d => d.total)|merge([1])) %}
+    <div class="tr-days" role="img" aria-label="{{ 'Requests of AI bots per day'|t('traffic') }}">
+      {% for date, d in report.days %}
+        <div class="tr-day" title="{{ date|date('short') }}: {{ d.total|number }}">
+          {% for cat in categories %}
+            {% if d[cat] %}<i class="{{ cat }}" style="height: {{ (d[cat] / max * 100)|round(2) }}%"></i>{% endif %}
           {% endfor %}
-          </tbody>
-        </table>
-      {% else %}
-        <p class="light">{{ 'No AI bot has come by in this period – or none that says who it is.'|t('traffic') }}</p>
-      {% endif %}
-    </section>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="tr-legend">
+      {% for cat in categories %}<span class="tr-help" title="{{ catInfo[cat] }}"><i style="background: {{ {training: '#7c3aed', search: '#14b8a6', user: '#f59e0b', scraper: '#64748b'}[cat] }}"></i>{{ catLabels[cat] }}</span>{% endfor %}
+    </div>
 
-    <section>
-      <h2>{{ 'Most read pages'|t('traffic') }}</h2>
-      {% if report.topPages|length %}
-        {% set top = report.topPages|first.hits %}
-        <table class="data fullwidth">
-          <thead><tr><th>{{ 'Page'|t('traffic') }}</th><th class="tr-num">{{ 'Requests'|t('traffic') }}</th><th class="tr-num">{{ 'Bots'|t('traffic') }}</th><th></th></tr></thead>
-          <tbody>
-          {% for p in report.topPages %}
-            <tr>
-              <td class="tr-path"><code>{{ p.path }}</code></td>
-              <td class="tr-num">{{ p.hits|number }}</td>
-              <td class="tr-num">{{ p.bots|number }}</td>
-              <td style="width: 20%"><div class="tr-bar"><span style="width: {{ (p.hits / top * 100)|round(1) }}%"></span></div></td>
-            </tr>
-          {% endfor %}
-          </tbody>
-        </table>
-      {% else %}
-        <p class="light">{{ 'Nothing yet.'|t('traffic') }}</p>
-      {% endif %}
-    </section>
+    <h2 style="margin-top: 28px;">{{ 'Time of day'|t('traffic') }}</h2>
+    {% include 'traffic/_includes/hours' %}
+    </div>
 
-    <section>
+    <section class="tr-side">
       <h2>{{ 'Visits referred by AI services'|t('traffic') }}</h2>
       {% if not referrals %}
         <p class="light">{{ 'Counting referrals is switched off in the settings.'|t('traffic') }}</p>
@@ -179,6 +130,59 @@
         <p class="tr-note smalltext">{{ 'Includes cached pages, but only visitors for whom Google Analytics may run (consent).'|t('traffic') }}</p>
       {% elseif ga4Configured %}
         <p class="tr-note smalltext">{{ 'Google Analytics did not answer. Check the connection in the settings.'|t('traffic') }}</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <section style="margin-top: 28px;">
+    <h2>{{ 'Bots'|t('traffic') }}</h2>
+    {% if report.byBot|length %}
+      {% set top = report.byBot|first.hits %}
+      <table class="data fullwidth">
+        <thead><tr>
+          <th>{{ 'Bot'|t('traffic') }}</th><th>{{ 'Category'|t('traffic') }}</th>
+          <th class="tr-num">{{ 'Requests'|t('traffic') }}</th><th class="tr-num">{{ 'Pages'|t('traffic') }}</th><th></th>
+        </tr></thead>
+        <tbody>
+        {% for b in report.byBot %}
+          <tr>
+            <td><a class="nowrap" href="{{ url('traffic/ai/bot/' ~ b.agent, params|filter((v, k) => k != 'q')) }}">{{ b.agent }}</a><br><span class="light smalltext">{{ bots[b.agent].vendor ?? '' }}
+              {%- if rhythm[b.agent] is defined %}{{ bots[b.agent].vendor ?? false ? ' · ' }}{% include 'traffic/_includes/rhythm' with { r: rhythm[b.agent] } only %}{% endif %}</span></td>
+            <td><span class="tr-pill {{ b.category }}" title="{{ catInfo[b.category] ?? '' }}">{{ catLabels[b.category] ?? b.category }}</span>
+              {% if b.blocked %}<span class="tr-pill alert">{{ 'blocked'|t('traffic') }}</span>{% endif %}
+              {% if b.disallowed %}<span class="tr-pill alert">{{ 'ignores robots.txt'|t('traffic') }}</span>{% endif %}</td>
+            <td class="tr-num">{{ b.hits|number }}</td>
+            <td class="tr-num">{{ b.pages|number }}</td>
+            <td style="width: 25%"><div class="tr-bar {{ b.category }}"><span style="width: {{ (b.hits / top * 100)|round(1) }}%"></span></div></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="light">{{ 'No AI bot has come by in this period – or none that says who it is.'|t('traffic') }}</p>
+    {% endif %}
+  </section>
+
+  <div class="tr-grid" style="margin-top: 28px;">
+    <section>
+      <h2>{{ 'Most read pages'|t('traffic') }}</h2>
+      {% if report.topPages|length %}
+        {% set top = report.topPages|first.hits %}
+        <table class="data fullwidth">
+          <thead><tr><th>{{ 'Page'|t('traffic') }}</th><th class="tr-num">{{ 'Requests'|t('traffic') }}</th><th class="tr-num">{{ 'Bots'|t('traffic') }}</th><th></th></tr></thead>
+          <tbody>
+          {% for p in report.topPages %}
+            <tr>
+              <td class="tr-path"><code>{{ p.path }}</code></td>
+              <td class="tr-num">{{ p.hits|number }}</td>
+              <td class="tr-num">{{ p.bots|number }}</td>
+              <td style="width: 20%"><div class="tr-bar"><span style="width: {{ (p.hits / top * 100)|round(1) }}%"></span></div></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="light">{{ 'Nothing yet.'|t('traffic') }}</p>
       {% endif %}
     </section>
 

@@ -35,6 +35,9 @@ All notable changes to this project are documented in this file. The format is b
   keep crawling although robots.txt disallows them. Pro is for the measures: rules, answers, traces, exceptions and
   server rules.
 - The help text of «Apply the AI rules» names the new answers.
+- «AI» page layout: the charts take three quarters of the width with «Visits referred by AI services» beside them,
+  «Bots» spans the full width (vendor and rhythm on one line), and the tables below no longer overlap on narrow
+  screens.
 
 ## 1.3.0 - 2026-12-11
 
