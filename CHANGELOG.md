@@ -18,6 +18,9 @@ All notable changes to this project are documented in this file. The format is b
   usually survive copy and paste.
 - Pro: «Traces» lists every reference given out (bot, page, first and last day, no IP) with a web search link, and
   finds the references in a text pasted from another site – visible or hidden – and names where it came from.
+- Pro: exceptions per site – a partner is let through whatever the rules say, with a secret key in the header
+  `X-Traffic-Key` or by IP address or range. They are part of the Apache, Nginx and Cloudflare rules too, and each
+  shows when it was last used.
 
 ### Changed
 - The help text of «Apply the AI rules» names the new answers.

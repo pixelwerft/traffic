@@ -110,6 +110,10 @@ config is locked:
   language of the site. People visiting the site never get either answer, and both are sent with
   `Cache-Control: no-store` (and Blitz switched off for that request), so no cache keeps them. They work for requests
   that reach Craft – not for pages from a static cache or a CDN.
+- **Exceptions** – let a partner through whatever the rules say: with a secret key the plugin makes (sent in the
+  header `X-Traffic-Key`) or by IP address or range (`203.0.113.0/24`, IPv6 too). A user agent alone proves nothing,
+  so neither relies on it. The exceptions are part of the Apache, Nginx and Cloudflare rules, and the rules page shows
+  when each was last used.
 - **«Disallowed, but still crawling»** – the AI page flags bots that keep coming although robots.txt disallows them.
 
 The plugin can serve `/robots.txt` for a site (a base text plus the AI rules, with an optional comment linking to the

@@ -60,6 +60,18 @@ class Watch extends Component
                 $rule = Traffic::$plugin->rules->effective($site->id, $bot);
                 $disallowed = $rule['robots'];
                 $answer = $rule['answer'];
+                // a partner with a key or from a listed address gets the page as usual, whatever the rules say
+                if ($answer !== Rules::ANSWER_NORMAL) {
+                    $exception = Traffic::$plugin->rules->exceptionFor(
+                        $site->id,
+                        $request->getHeaders()->get(Rules::KEY_HEADER),
+                        $request->getUserIP(),
+                    );
+                    if ($exception !== null) {
+                        $answer = Rules::ANSWER_NORMAL;
+                        Traffic::$plugin->rules->touchException((int)$exception['id']);
+                    }
+                }
             }
             $blocked = $answer === Rules::ANSWER_BLOCK;
             $category = Bots::category($bot) ?? Bots::TRAINING;

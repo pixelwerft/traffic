@@ -8,7 +8,8 @@ namespace pixelwerft\traffic\helpers;
  * Blocking there also covers pages answered from a static cache or a CDN, which never reach Craft, and costs no PHP.
  * The snippets are built from the saved rules; they have to be copied again after the rules change.
  *
- * /robots.txt always stays open, so a bot can still read what it is asked to do.
+ * /robots.txt always stays open, so a bot can still read what it is asked to do. Exceptions stay open too: a request
+ * with one of the keys in the `X-Traffic-Key` header, or from one of the listed IP addresses or ranges.
  */
 final class ServerRules
 {
@@ -24,14 +25,23 @@ final class ServerRules
     public const HEADER_PATTERN = '/^# Traffic: AI bots blocked with 403 \(([^,)]+)(?:, rules ([0-9a-f]{8}))?\)\s*$/m';
 
     /**
-     * Short hash of what the snippets block: the tokens and the host condition. Changes whenever the 403 rules do.
+     * Short hash of what the snippets block: the tokens, the host condition and the exceptions. Changes whenever the
+     * 403 rules or the exceptions do. (Without exceptions it is the same as before they existed.)
      *
      * @param string[] $tokens
+     * @param string[] $keys
+     * @param string[] $ips
      */
-    public static function fingerprint(array $tokens, ?string $host): string
+    public static function fingerprint(array $tokens, ?string $host, array $keys = [], array $ips = []): string
     {
         sort($tokens);
-        return substr(sha1(implode(',', $tokens) . '|' . $host), 0, 8);
+        $source = implode(',', $tokens) . '|' . $host;
+        if ($keys || $ips) {
+            sort($keys);
+            sort($ips);
+            $source .= '|' . implode(',', $keys) . '|' . implode(',', $ips);
+        }
+        return substr(sha1($source), 0, 8);
     }
 
     /**
@@ -45,17 +55,19 @@ final class ServerRules
     /**
      * @param string[] $tokens user agent tokens to block
      * @param string|null $host limit the rule to this host (when several sites share one server), or null
+     * @param string[] $keys secret keys that let a request through (header X-Traffic-Key)
+     * @param string[] $ips IP addresses or ranges that are let through
      */
-    public static function build(string $format, array $tokens, string $siteHandle, ?string $host = null): string
+    public static function build(string $format, array $tokens, string $siteHandle, ?string $host = null, array $keys = [], array $ips = []): string
     {
         if (!$tokens) {
             return '';
         }
-        $header = sprintf('# Traffic: AI bots blocked with 403 (%s, rules %s)', $siteHandle, self::fingerprint($tokens, $host));
+        $header = sprintf('# Traffic: AI bots blocked with 403 (%s, rules %s)', $siteHandle, self::fingerprint($tokens, $host, $keys, $ips));
         return match ($format) {
-            self::APACHE => self::apache($tokens, $header, $host),
-            self::NGINX => self::nginx($tokens, $header, $siteHandle),
-            self::CLOUDFLARE => self::cloudflare($tokens, $host),
+            self::APACHE => self::apache($tokens, $header, $host, $keys, $ips),
+            self::NGINX => self::nginx($tokens, $header, $siteHandle, $keys, $ips),
+            self::CLOUDFLARE => self::cloudflare($tokens, $host, $keys, $ips),
             default => throw new \InvalidArgumentException("Unknown format $format"),
         };
     }
@@ -63,7 +75,7 @@ final class ServerRules
     /**
      * .htaccess or the virtual host, before Craft's own rewrite rules.
      */
-    private static function apache(array $tokens, string $header, ?string $host): string
+    private static function apache(array $tokens, string $header, ?string $host, array $keys, array $ips): string
     {
         $lines = [
             $header,
@@ -74,6 +86,12 @@ final class ServerRules
             $lines[] = '    RewriteCond %{HTTP_HOST} ^' . self::regex($host) . '$ [NC]';
         }
         $lines[] = '    RewriteCond %{REQUEST_URI} !^/robots\.txt$';
+        if ($keys) {
+            $lines[] = '    RewriteCond %{HTTP:X-Traffic-Key} !^(' . implode('|', $keys) . ')$';
+        }
+        foreach ($ips as $ip) {
+            $lines[] = '    RewriteCond expr "! -R \'' . $ip . '\'"';
+        }
         $lines[] = '    RewriteCond %{HTTP_USER_AGENT} (' . self::alternation($tokens) . ') [NC]';
         $lines[] = '    RewriteRule ^ - [F,L]';
         $lines[] = '</IfModule>';
@@ -81,31 +99,46 @@ final class ServerRules
     }
 
     /**
-     * A map in the http block and three lines in the server block of the site. The server block already stands for
-     * one host, so no host condition is needed.
+     * A map (and a geo block for exceptions by IP) in the http block, a few lines in the server block of the site. The
+     * server block already stands for one host, so no host condition is needed.
      */
-    private static function nginx(array $tokens, string $header, string $siteHandle): string
+    private static function nginx(array $tokens, string $header, string $siteHandle, array $keys, array $ips): string
     {
         $var = '$traffic_ai_' . preg_replace('/[^a-z0-9_]/', '_', strtolower($siteHandle));
-        return implode("\n", [
+        $lines = [
             $header,
             '# 1. In the http block:',
             "map \$http_user_agent $var {",
             '    default 0;',
             '    "~*(' . self::alternation($tokens) . ')" 1;',
             '}',
-            '',
-            '# 2. In the server block of the site:',
-            "if (\$uri = /robots.txt) { set $var 0; }",
-            "if ($var) { return 403; }",
-        ]) . "\n";
+        ];
+        if ($ips) {
+            $lines[] = "geo {$var}_allow {";
+            $lines[] = '    default 0;';
+            foreach ($ips as $ip) {
+                $lines[] = "    $ip 1;";
+            }
+            $lines[] = '}';
+        }
+        $lines[] = '';
+        $lines[] = '# 2. In the server block of the site:';
+        $lines[] = "if (\$uri = /robots.txt) { set $var 0; }";
+        foreach ($keys as $key) {
+            $lines[] = "if (\$http_x_traffic_key = \"$key\") { set $var 0; }";
+        }
+        if ($ips) {
+            $lines[] = "if ({$var}_allow) { set $var 0; }";
+        }
+        $lines[] = "if ($var) { return 403; }";
+        return implode("\n", $lines) . "\n";
     }
 
     /**
      * Expression for a WAF custom rule (Security → WAF → Custom rules → Edit expression), action «Block».
      * `lower() … contains` works on every plan; regular expressions need a paid one.
      */
-    private static function cloudflare(array $tokens, ?string $host): string
+    private static function cloudflare(array $tokens, ?string $host, array $keys, array $ips): string
     {
         $agents = array_map(fn($t) => 'lower(http.user_agent) contains "' . strtolower($t) . '"', $tokens);
         $parts = [];
@@ -113,6 +146,12 @@ final class ServerRules
             $parts[] = '(http.host eq "' . strtolower($host) . '")';
         }
         $parts[] = '(http.request.uri.path ne "/robots.txt")';
+        if ($keys) {
+            $parts[] = '(not any(http.request.headers["x-traffic-key"][*] in {' . implode(' ', array_map(fn($k) => '"' . $k . '"', $keys)) . '}))';
+        }
+        if ($ips) {
+            $parts[] = '(not ip.src in {' . implode(' ', $ips) . '})';
+        }
         $parts[] = "(\n  " . implode("\n  or ", $agents) . "\n)";
         return implode(" and ", $parts) . "\n";
     }

@@ -10,6 +10,8 @@ use pixelwerft\traffic\helpers\Notices;
 use pixelwerft\traffic\helpers\ServerRules;
 use pixelwerft\traffic\migrations\Install;
 use yii\base\Component;
+use yii\db\Expression;
+use yii\helpers\IpHelper;
 
 /**
  * The AI rules of a site and the robots.txt built from them.
@@ -33,6 +35,14 @@ class Rules extends Component
     public const ANSWER_NOTICE = 'notice';
     public const ANSWER_MARK = 'mark';
     public const ANSWERS = [self::ANSWER_NORMAL, self::ANSWER_BLOCK, self::ANSWER_NOTICE, self::ANSWER_MARK];
+
+    /** Exceptions: a partner sends a secret key in this header, or comes from a listed IP address or range. */
+    public const EXCEPTION_KEY = 'key';
+    public const EXCEPTION_IP = 'ip';
+    public const KEY_HEADER = 'X-Traffic-Key';
+
+    /** @var array<int,array<int,array<string,mixed>>> */
+    private array $exceptionMemo = [];
 
     /**
      * @return array<string,array{robots:?bool,answer:?string}> keyed by `category:<name>` and `bot:<token>`
@@ -155,11 +165,12 @@ class Rules extends Component
         $handle = $site->handle ?? 'site';
         [$hostFilter, $sharedHost] = $this->hostFilter($siteId);
         $tokens = $this->blockedTokens($siteId);
-        $fingerprint = ServerRules::fingerprint($tokens, $hostFilter);
+        [$keys, $ips] = $this->allowLists($siteId);
+        $fingerprint = ServerRules::fingerprint($tokens, $hostFilter, $keys, $ips);
 
         $snippets = [];
         foreach (ServerRules::FORMATS as $format) {
-            $snippets[$format] = ServerRules::build($format, $tokens, $handle, $hostFilter);
+            $snippets[$format] = ServerRules::build($format, $tokens, $handle, $hostFilter, $keys, $ips);
         }
         return [
             'snippets' => $snippets,
@@ -175,7 +186,8 @@ class Rules extends Component
      */
     public function fingerprint(int $siteId): string
     {
-        return ServerRules::fingerprint($this->blockedTokens($siteId), $this->hostFilter($siteId)[0]);
+        [$keys, $ips] = $this->allowLists($siteId);
+        return ServerRules::fingerprint($this->blockedTokens($siteId), $this->hostFilter($siteId)[0], $keys, $ips);
     }
 
     /**
@@ -308,6 +320,153 @@ class Rules extends Component
         }
         Db::upsert(Install::SITES, $row);
         Craft::$app->getCache()->delete(self::CACHE_ROBOTS_SITES);
+    }
+
+    // Exceptions
+    // -------------------------------------------------------------------------
+
+    /**
+     * The exceptions of a site, oldest first.
+     *
+     * @return array<int,array{id:int,name:string,kind:string,value:string,lastDate:?string,hits:int}>
+     */
+    public function exceptions(int $siteId): array
+    {
+        if (!isset($this->exceptionMemo[$siteId])) {
+            $this->exceptionMemo[$siteId] = (new Query())
+                ->select(['id', 'name', 'kind', 'value', 'lastDate', 'hits'])
+                ->from(Install::EXCEPTIONS)
+                ->where(['siteId' => $siteId])
+                ->orderBy(['id' => SORT_ASC])
+                ->all();
+        }
+        return $this->exceptionMemo[$siteId];
+    }
+
+    /**
+     * The exception a request falls under: its key header matches a key, or its IP lies in a listed address or range.
+     *
+     * @return array<string,mixed>|null
+     */
+    public function exceptionFor(int $siteId, ?string $key, ?string $ip): ?array
+    {
+        foreach ($this->exceptions($siteId) as $exception) {
+            if ($exception['kind'] === self::EXCEPTION_KEY) {
+                if ($key !== null && $key !== '' && hash_equals($exception['value'], $key)) {
+                    return $exception;
+                }
+            } elseif ($ip !== null && $ip !== '' && self::ipInRange($ip, $exception['value'])) {
+                return $exception;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Counts a request let through by an exception.
+     */
+    public function touchException(int $id): void
+    {
+        try {
+            $today = (new \DateTime('now', new \DateTimeZone(Craft::$app->getTimeZone())))->format('Y-m-d');
+            Db::update(Install::EXCEPTIONS, [
+                'lastDate' => $today,
+                'hits' => new Expression('[[hits]] + 1'),
+            ], ['id' => $id], [], false);
+        } catch (\Throwable $e) {
+            Craft::warning('Could not count an exception: ' . $e->getMessage(), __METHOD__);
+        }
+    }
+
+    /**
+     * Adds an exception. A key is made here; an IP address or range is checked.
+     *
+     * @return string|null an error message, or null when it was added
+     */
+    public function addException(int $siteId, string $name, string $kind, string $value = ''): ?string
+    {
+        $name = mb_substr(trim($name), 0, 64);
+        if ($name === '') {
+            return Craft::t('traffic', 'An exception needs a name, e.g. the partner it is for.');
+        }
+        if ($kind === self::EXCEPTION_KEY) {
+            $value = bin2hex(random_bytes(20));
+        } elseif ($kind === self::EXCEPTION_IP) {
+            $value = strtolower(trim($value));
+            if (!self::validRange($value)) {
+                return Craft::t('traffic', '«{value}» is not an IP address or range (e.g. 203.0.113.7 or 203.0.113.0/24).', ['value' => $value]);
+            }
+        } else {
+            return 'Unknown kind of exception';
+        }
+        Db::insert(Install::EXCEPTIONS, [
+            'siteId' => $siteId,
+            'name' => $name,
+            'kind' => $kind,
+            'value' => $value,
+        ]);
+        $this->forgetExceptions($siteId);
+        return null;
+    }
+
+    /**
+     * @param int[] $ids
+     */
+    public function deleteExceptions(int $siteId, array $ids): void
+    {
+        if ($ids) {
+            Db::delete(Install::EXCEPTIONS, ['siteId' => $siteId, 'id' => $ids]);
+            $this->forgetExceptions($siteId);
+        }
+    }
+
+    private function forgetExceptions(int $siteId): void
+    {
+        unset($this->exceptionMemo[$siteId]);
+        Craft::$app->getCache()->delete(self::CACHE_HTACCESS);
+    }
+
+    /**
+     * Keys and IP ranges of a site, for the server rules.
+     *
+     * @return array{0:string[],1:string[]}
+     */
+    private function allowLists(int $siteId): array
+    {
+        $keys = $ips = [];
+        foreach ($this->exceptions($siteId) as $exception) {
+            if ($exception['kind'] === self::EXCEPTION_KEY) {
+                $keys[] = $exception['value'];
+            } else {
+                $ips[] = $exception['value'];
+            }
+        }
+        return [$keys, $ips];
+    }
+
+    public static function validRange(string $value): bool
+    {
+        $parts = explode('/', $value);
+        if (count($parts) > 2 || !filter_var($parts[0], FILTER_VALIDATE_IP)) {
+            return false;
+        }
+        if (count($parts) === 1) {
+            return true;
+        }
+        $max = str_contains($parts[0], ':') ? 128 : 32;
+        return ctype_digit($parts[1]) && (int)$parts[1] <= $max;
+    }
+
+    private static function ipInRange(string $ip, string $range): bool
+    {
+        try {
+            if (!str_contains($range, '/')) {
+                return inet_pton($ip) === inet_pton($range);
+            }
+            return IpHelper::inRange($ip, $range);
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**

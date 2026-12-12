@@ -6,7 +6,7 @@ use craft\db\Migration;
 use craft\db\Table;
 
 /**
- * Five tables:
+ * Six tables:
  *
  * - `traffic_ai_daily`: one row per day, site and combination of kind, category, agent, path and status code, with
  *   counters. No IP addresses, no user agents beyond the name of the bot, no cookies.
@@ -15,6 +15,8 @@ use craft\db\Table;
  *   category and per bot).
  * - `traffic_ai_traces`: the reference codes given to bots in a source note, with bot, page and dates – to find out
  *   where a copy came from.
+ * - `traffic_ai_exceptions`: partners let through whatever the rules say – by a secret key in a request header or by
+ *   IP address.
  * - `traffic_sites`: per site, whether the plugin serves robots.txt and the text it starts with, and the texts of the
  *   notice and the source note.
  */
@@ -24,6 +26,7 @@ class Install extends Migration
     public const HOURLY = '{{%traffic_ai_hourly}}';
     public const RULES = '{{%traffic_ai_rules}}';
     public const TRACES = '{{%traffic_ai_traces}}';
+    public const EXCEPTIONS = '{{%traffic_ai_exceptions}}';
     public const SITES = '{{%traffic_sites}}';
 
     public function safeUp(): bool
@@ -52,6 +55,7 @@ class Install extends Migration
 
         self::createHourly($this);
         self::createTraces($this);
+        self::createExceptions($this);
 
         $this->createTable(self::RULES, [
             'id' => $this->primaryKey(),
@@ -131,8 +135,27 @@ class Install extends Migration
         $migration->addForeignKey(null, self::TRACES, ['siteId'], Table::SITES, ['id'], 'CASCADE');
     }
 
+    public static function createExceptions(Migration $migration): void
+    {
+        $migration->createTable(self::EXCEPTIONS, [
+            'id' => $migration->primaryKey(),
+            'siteId' => $migration->integer()->notNull(),
+            'name' => $migration->string(64)->notNull(),
+            'kind' => $migration->string(8)->notNull(),
+            'value' => $migration->string(64)->notNull(),
+            'lastDate' => $migration->date()->null(),
+            'hits' => $migration->integer()->notNull()->defaultValue(0),
+            'dateCreated' => $migration->dateTime()->notNull(),
+            'dateUpdated' => $migration->dateTime()->notNull(),
+            'uid' => $migration->uid(),
+        ]);
+        $migration->createIndex(null, self::EXCEPTIONS, ['siteId']);
+        $migration->addForeignKey(null, self::EXCEPTIONS, ['siteId'], Table::SITES, ['id'], 'CASCADE');
+    }
+
     public function safeDown(): bool
     {
+        $this->dropTableIfExists(self::EXCEPTIONS);
         $this->dropTableIfExists(self::TRACES);
         $this->dropTableIfExists(self::HOURLY);
         $this->dropTableIfExists(self::DAILY);
