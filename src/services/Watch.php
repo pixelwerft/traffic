@@ -11,6 +11,7 @@ use pixelwerft\traffic\helpers\Bots;
 use pixelwerft\traffic\helpers\Notices;
 use pixelwerft\traffic\helpers\Referrals;
 use pixelwerft\traffic\helpers\RequestLog;
+use pixelwerft\traffic\helpers\StaticCache;
 use pixelwerft\traffic\migrations\Install;
 use pixelwerft\traffic\Traffic;
 use yii\base\Component;
@@ -54,11 +55,7 @@ class Watch extends Component
 
         // AI control is part of Pro; Lite only counts
         $control = $settings->aiControl && Traffic::$plugin->isPro();
-        $bot = ($settings->aiWatch || $control || $settings->requestLog) ? Bots::match($request->getUserAgent()) : null;
-        // a scraper tool on the server itself is the site's own job (cache warmer, cron, health check)
-        if ($bot !== null && Bots::category($bot) === Bots::SCRAPER && $this->fromThisServer()) {
-            $bot = null;
-        }
+        $bot = ($settings->aiWatch || $control || $settings->requestLog) ? $this->bot() : null;
         if ($bot !== null) {
             $disallowed = false;
             $answer = Rules::ANSWER_NORMAL;
@@ -141,6 +138,42 @@ class Watch extends Component
     }
 
     /**
+     * The bot of the current request, or null. A scraper tool on the server itself is the site's own job (cache
+     * warmer, cron, health check) and does not count.
+     */
+    private function bot(): ?string
+    {
+        $bot = Bots::match(Craft::$app->getRequest()->getUserAgent());
+        if ($bot !== null && Bots::category($bot) === Bots::SCRAPER && $this->fromThisServer()) {
+            return null;
+        }
+        return $bot;
+    }
+
+    /**
+     * Whether the current request has to reach the plugin: a bot while bots are counted, logged or answered, or a
+     * visit from an AI service while those are counted. Blitz asks before it answers from its cache.
+     */
+    public function needsCraft(): bool
+    {
+        $settings = Traffic::$plugin->getSettings();
+        $request = Craft::$app->getRequest();
+        if (
+            !$settings->staticCacheBypass ||
+            $request->getIsConsoleRequest() ||
+            $request->getIsCpRequest() ||
+            !in_array($request->getMethod(), ['GET', 'HEAD'], true)
+        ) {
+            return false;
+        }
+        if (($settings->aiWatch || $settings->requestLog || ($settings->aiControl && Traffic::$plugin->isPro())) && $this->bot() !== null) {
+            return true;
+        }
+        return $settings->aiReferrals
+            && Referrals::match($request->getReferrer(), $request->getQueryParam('utm_source')) !== null;
+    }
+
+    /**
      * The page as usual, with the source note before the end of the main content – only for a successful HTML page.
      */
     private function markAfterPrepare(\craft\models\Site $site, string $bot, string $path): void
@@ -215,7 +248,7 @@ class Watch extends Component
 
     /**
      * A notice or a marked page must never be kept by a cache and then served to people: no-store for browsers,
-     * proxies and CDNs, and Blitz (if installed) told not to cache this request.
+     * proxies and CDNs, and Blitz and Cache Booster (if installed) told not to keep this request.
      */
     private function noCache(\yii\web\Response $response): void
     {
@@ -223,14 +256,7 @@ class Watch extends Component
         $headers->set('Cache-Control', 'no-store, private');
         $headers->set('Pragma', 'no-cache');
         $headers->remove('Expires');
-        $blitz = 'putyourlightson\\blitz\\Blitz';
-        if (class_exists($blitz)) {
-            try {
-                $blitz::$plugin->generateCache->options->cachingEnabled = false;
-            } catch (\Throwable $e) {
-                Craft::warning('Could not switch off Blitz for a bot answer: ' . $e->getMessage(), __METHOD__);
-            }
-        }
+        StaticCache::skip();
     }
 
     /**

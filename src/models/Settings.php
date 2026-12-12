@@ -38,6 +38,13 @@ class Settings extends Model
     public int $requestLogDays = 30;
 
     /**
+     * @var bool Blitz serves its cached pages through PHP before the plugin sees the request. On: bots and visits from
+     * AI services skip Blitz's cache, so they are counted and the AI rules apply. Pages Blitz's web server rewrite
+     * or Cache Booster answer need the bypass conditions in the server rules (see the settings).
+     */
+    public bool $staticCacheBypass = true;
+
+    /**
      * @var bool Apply the AI rules: robots.txt and 403 for blocked bots. The rules themselves are kept per site in
      * the database and are all off until someone switches them on.
      */
@@ -94,7 +101,7 @@ class Settings extends Model
     protected function defineRules(): array
     {
         return [
-            [['showInNav', 'aiWatch', 'aiReferrals', 'aiControl', 'requestLog', 'compact', 'slimBars'], 'boolean'],
+            [['showInNav', 'aiWatch', 'aiReferrals', 'aiControl', 'requestLog', 'staticCacheBypass', 'compact', 'slimBars'], 'boolean'],
             [['requestLogDays'], 'integer', 'min' => 1, 'max' => 365],
             [['colourScheme'], 'in', 'range' => ['blue', 'ocean', 'forest', 'sunset', 'mono']],
             [['cacheDuration'], 'integer', 'min' => 0],

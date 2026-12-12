@@ -29,6 +29,9 @@ All notable changes to this project are documented in this file. The format is b
 - Filters on the «AI» page and the page of a bot: a search (bot, vendor, service or page), a date range from/to with
   presets (this month, last month, last 90 days, this year) instead of the fixed ranges, and CSV export of the rows
   behind the figures. Links of older versions (`days=`) still work.
+- Static caches: bots and visits from AI services skip Blitz's cache when Blitz serves through PHP
+  (`staticCacheBypass`, on), so they are counted and the rules apply. **Settings → Static cache** gives the bypass
+  patterns for Cache Booster and for Blitz's Apache and Nginx rewrite. The README explains what to watch for.
 
 ### Changed
 - Every figure is free now: Lite shows all sites of the installation (AI page, widgets, sidebar) and flags bots that
@@ -38,6 +41,10 @@ All notable changes to this project are documented in this file. The format is b
 - «AI» page layout: the charts take three quarters of the width with «Visits referred by AI services» beside them,
   «Bots» spans the full width (vendor and rhythm on one line), and the tables below no longer overlap on narrow
   screens.
+
+### Fixed
+- The notice for a bot could be written into Cache Booster's static cache and then served to everybody on that
+  page. Bot answers now tell Cache Booster to skip the request, as they already did for Blitz.
 
 ## 1.3.0 - 2026-12-11
 

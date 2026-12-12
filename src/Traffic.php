@@ -18,6 +18,7 @@ use craft\services\UserPermissions;
 use craft\web\Application as WebApplication;
 use craft\web\twig\variables\Cp as CpVariable;
 use craft\web\UrlManager;
+use pixelwerft\traffic\helpers\StaticCache;
 use pixelwerft\traffic\models\Settings;
 use pixelwerft\traffic\services\Rules;
 use pixelwerft\traffic\services\Reports;
@@ -117,6 +118,12 @@ class Traffic extends Plugin
         if (Craft::$app instanceof WebApplication) {
             Event::on(WebApplication::class, WebApplication::EVENT_BEFORE_REQUEST, function() {
                 $this->watch->handleRequest();
+            });
+            // Blitz answers from its cache in Application::EVENT_INIT, before the request reaches the plugin
+            Event::on(StaticCache::BLITZ_REQUEST, 'isCacheableRequest', function(\craft\events\CancelableEvent $event) {
+                if ($this->watch->needsCraft()) {
+                    $event->isValid = false;
+                }
             });
         }
     }
@@ -231,6 +238,8 @@ class Traffic extends Plugin
             'settings' => $this->getSettings(),
             'overridden' => array_keys(Craft::$app->getConfig()->getConfigFromFile($this->id)),
             'sites' => Craft::$app->getSites()->getAllSites(),
+            'staticCaches' => StaticCache::installed(),
+            'cacheSnippets' => StaticCache::snippets($this->getSettings()->aiReferrals),
         ]);
     }
 

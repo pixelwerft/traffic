@@ -115,8 +115,8 @@ config is locked:
 
   Both texts can be changed per site (placeholders `{domain}`, `{url}`, `{site}`, `{date}`, `{code}`); the examples come in the
   language of the site. People visiting the site never get either answer, and both are sent with
-  `Cache-Control: no-store` (and Blitz switched off for that request), so no cache keeps them. They work for requests
-  that reach Craft – not for pages from a static cache or a CDN.
+  `Cache-Control: no-store` (and Blitz and Cache Booster switched off for that request), so no cache keeps them.
+  They work for requests that reach Craft – see [Static caches](#static-caches-blitz-cache-booster).
 - **Request log** (free, off by default) – time, IP address, page, answer and user agent of every request of a bot or
   scraper tool, one file per day in `storage/logs/traffic-bots-<date>.log` next to Craft's logs, deleted after a set
   number of days (30 by default; also on Craft's garbage collection). The page of a bot shows the newest 100 requests.
@@ -150,8 +150,48 @@ plugin cannot see the Nginx or Cloudflare configuration.
 
 - User agents can be faked. A bot that ignores robots.txt may also hide who it is.
 - AI browsers and agents that act in a normal browser look like human visitors.
-- Pages answered by a cache or CDN never reach Craft – they are neither counted nor blocked by the plugin. Use the
-  server rules above to block them in front of Craft.
+- Pages answered by a cache or CDN never reach Craft – they are neither counted nor blocked by the plugin, unless
+  bots are sent past the cache ([Static caches](#static-caches-blitz-cache-booster)). The server rules above block them
+  in front of Craft.
+
+
+## Static caches (Blitz, Cache Booster)
+
+Traffic sees a request only when it reaches Craft. A static cache answers most pages without Craft – that is its
+point – so those requests are neither counted nor answered by the AI rules. Bots can be sent past the cache: they
+then get a page rendered by Craft (counted, with the answer of the rules), and people keep getting the cached copy.
+
+| Setup | Without anything else | What to do |
+|---|---|---|
+| Blitz, cached pages served through PHP (no server rewrite) | handled | Nothing: `staticCacheBypass` (on by default) tells Blitz to skip its cache for bots and visits from AI services |
+| Blitz with the server rewrite (`.htaccess` / Nginx) | not counted | Add the conditions from **Settings → Traffic → Static cache** to Blitz's rewrite |
+| Cache Booster | not counted | Add the `bypass*` settings from the same place to `config/cache-booster.php`, run `php craft cache-booster/cache/rules` and update the server rules |
+| CDN or proxy that caches HTML (Cloudflare «Cache Everything», Varnish) | not counted | A cache rule that bypasses the cache for the same user agents, or block there with the Cloudflare rule of Traffic Pro |
+
+The patterns are built from the bots and AI services the installed version knows: copy them again after an update.
+
+**What a developer should know**
+
+- **Bot answers never end up in a cache.** The notice and pages with the source note are sent with
+  `Cache-Control: no-store, private`, Blitz is switched off for the request, and Cache Booster is told to skip it
+  (Cache Booster writes every 200 page of a guest and does not read `Cache-Control`). A 403 is never cached. A CDN
+  rule that overrides `Cache-Control` for HTML (an edge TTL for everything) would still keep them: exclude the bots
+  there, or let the CDN respect the origin's headers.
+- **Order of the server rules:** the 403 block of Traffic Pro first, then the static cache rules, then Craft's
+  rewrite. Blocked bots are then stopped before the cache answers them.
+- **Cost:** with the bypass, every bot request is rendered by PHP. Bots that come in bulk are cheaper blocked on the
+  server than counted.
+- **Visits from AI services:** the bypass covers the landing page (the Referer header of chatgpt.com, perplexity.ai …
+  or `utm_source=chatgpt.com`); the pages after it come from the cache as usual. Only landing pages are counted
+  anyway. Without the bypass, Google Analytics (see above) still sees those visits, where consent allows it.
+- **Cache warmers are not counted.** Blitz's local generator makes no HTTP requests, Cache Booster refreshes with its
+  own user agent, and a scraper tool (Guzzle, curl …) from the server itself is the site's own job. Warmers on
+  another machine with such a user agent are counted as scraper tools.
+- **Templates:** per-visitor or per-bot output must not be rendered into a cached page. If you build your own output
+  for bots, switch the cache off for that request as Traffic does (`{% do craft.cacheBooster.skip() %}`, or
+  `{% do craft.blitz.options({ cachingEnabled: false }) %}`).
+- **Testing:** `curl -A "GPTBot" -I https://example.com/` should not carry the cache's header (Cache Booster:
+  `X-Cache-Booster: HIT`; Blitz: the `Served by Blitz` comment in the HTML), and the request shows up on the AI page.
 
 
 ## Permissions
@@ -186,6 +226,7 @@ return [
     'aiControl' => true,    // apply the AI rules (all rules are off by default)
     'requestLog' => false,  // log each bot request with time and IP address to storage/logs
     'requestLogDays' => 30, // days the request log is kept
+    'staticCacheBypass' => true, // bots and visits from AI services skip Blitz's cache when Blitz serves through PHP
     'ga4Credentials' => '$TRAFFIC_GA4_CREDENTIALS', // path to the JSON key, or the JSON itself
     'ga4PropertyIds' => ['default' => '$GA4_PROPERTY_ID'], // per site handle
     'cacheDuration' => 3600,

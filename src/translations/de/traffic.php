@@ -338,4 +338,13 @@ return [
     'Disallowed in robots.txt' => 'In robots.txt gesperrt',
     'Visit from an AI service' => 'Besuch über einen KI-Dienst',
     'Bot request' => 'Bot-Abruf',
+    'Static cache' => 'Statischer Cache',
+    'A static cache (Blitz, Cache Booster) or a CDN answers pages without Craft. Those requests are neither counted nor answered by the AI rules. To count them, send bots and visits from AI services to Craft: they then get a freshly rendered page, everybody else keeps the cached one.' => 'Ein statischer Cache (Blitz, Cache Booster) oder ein CDN liefert Seiten ohne Craft aus. Diese Zugriffe werden weder gezählt noch von den KI-Regeln beantwortet. Um sie zu zählen, schicke Bots und Besuche aus KI-Diensten zu Craft: Sie bekommen dann eine frisch erzeugte Seite, alle anderen weiterhin die gecachte.',
+    'Installed: {list}.' => 'Installiert: {list}.',
+    'Bots skip Blitz’s cache' => 'Bots umgehen den Cache von Blitz',
+    'Where Blitz answers from its cache through PHP. Pages its web server rewrite answers need the conditions below.' => 'Dort, wo Blitz seinen Cache über PHP ausliefert. Für Seiten, die der Webserver direkt aus dem Cache von Blitz liefert, braucht es die Bedingungen unten.',
+    'Settings for config/cache-booster.php.' => 'Einstellungen für config/cache-booster.php.',
+    'Conditions for the rewrite of Blitz’s cached files in .htaccess.' => 'Bedingungen für die Rewrite-Regel der gecachten Dateien von Blitz in der .htaccess.',
+    'Maps for the http block, and a check of $traffic_bypass before Blitz’s cached file is served.' => 'Maps für den http-Block und eine Prüfung von $traffic_bypass, bevor die gecachte Datei von Blitz ausgeliefert wird.',
+    'The patterns follow the list of bots and services of this version. Update them after an update of the plugin. The 403 rules of Traffic Pro go in front of the cache rules.' => 'Die Muster folgen der Liste der Bots und Dienste dieser Version. Nach einem Update des Plugins erneuern. Die 403-Regeln von Traffic Pro gehören vor die Cache-Regeln.',
 ];

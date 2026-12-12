@@ -109,6 +109,31 @@
 {% endif %}
 
 <hr>
+<h2>{{ 'Static cache'|t('traffic') }}</h2>
+<p class="tr-note">{{ 'A static cache (Blitz, Cache Booster) or a CDN answers pages without Craft. Those requests are neither counted nor answered by the AI rules. To count them, send bots and visits from AI services to Craft: they then get a freshly rendered page, everybody else keeps the cached one.'|t('traffic') }}
+  {% if staticCaches|length %}<strong>{{ 'Installed: {list}.'|t('traffic', { list: staticCaches|join(', ') }) }}</strong>{% endif %}</p>
+
+{{ forms.lightswitchField({
+  label: 'Bots skip Blitz’s cache'|t('traffic'),
+  instructions: 'Where Blitz answers from its cache through PHP. Pages its web server rewrite answers need the conditions below.'|t('traffic'),
+  name: 'staticCacheBypass', on: settings.staticCacheBypass,
+  disabled: 'staticCacheBypass' in overridden, warning: s.warn(overridden, 'staticCacheBypass'),
+}) }}
+
+{% set snippetInfo = {
+  cacheBooster: { label: 'Cache Booster', help: 'Settings for config/cache-booster.php.'|t('traffic') },
+  apache: { label: 'Blitz – Apache', help: 'Conditions for the rewrite of Blitz’s cached files in .htaccess.'|t('traffic') },
+  nginx: { label: 'Blitz – Nginx', help: 'Maps for the http block, and a check of $traffic_bypass before Blitz’s cached file is served.'|t('traffic') },
+} %}
+{% for key, snippet in cacheSnippets %}
+  {{ forms.field({
+    label: snippetInfo[key].label,
+    instructions: snippetInfo[key].help,
+  }, '<textarea class="text code fullwidth" rows="' ~ min(snippet|split("\n")|length + 4, 14) ~ '" readonly onclick="this.select()">' ~ snippet|e ~ '</textarea>') }}
+{% endfor %}
+<p class="tr-note smalltext">{{ 'The patterns follow the list of bots and services of this version. Update them after an update of the plugin. The 403 rules of Traffic Pro go in front of the cache rules.'|t('traffic') }}</p>
+
+<hr>
 <h2>Google Analytics 4</h2>
 
 <p class="tr-note">{{ 'Reports come from the GA4 Data API with a service account: create it in Google Cloud, enable the «Google Analytics Data API», download its JSON key and add the service account’s email as «Viewer» to the GA4 property.'|t('traffic') }}</p>
