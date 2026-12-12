@@ -105,6 +105,27 @@ class Rules extends Component
     }
 
     /**
+     * Sets the answer of one bot on a site and leaves everything else as it is (from the page of the bot). Null: the
+     * bot follows its category again.
+     */
+    public function saveBot(int $siteId, string $bot, ?string $answer): void
+    {
+        if (!isset(Bots::LIST[$bot]) || !empty(Bots::LIST[$bot]['robotsOnly'])) {
+            return;
+        }
+        $answer = in_array($answer, self::ANSWERS, true) ? $answer : null;
+        $key = "bot:$bot";
+        $robots = $this->forSite($siteId)[$key]['robots'] ?? null;
+        if ($robots === null && $answer === null) {
+            Db::delete(Install::RULES, ['siteId' => $siteId, 'ruleKey' => $key]);
+        } else {
+            Db::upsert(Install::RULES, ['siteId' => $siteId, 'ruleKey' => $key, 'robots' => $robots, 'answer' => $answer]);
+        }
+        unset($this->memo[$siteId]);
+        Craft::$app->getCache()->delete(self::CACHE_HTACCESS);
+    }
+
+    /**
      * Bots that get a 403 on a site. `robotsOnly` tokens never appear in a user agent, so they are left out.
      *
      * @return string[]

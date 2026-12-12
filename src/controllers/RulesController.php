@@ -87,6 +87,32 @@ class RulesController extends Controller
     }
 
     /**
+     * The answer of one bot, from the page of that bot.
+     */
+    public function actionSaveBot(): ?Response
+    {
+        $this->requirePostRequest();
+        if (!Traffic::$plugin->isPro()) {
+            throw new ForbiddenHttpException('AI rules are part of Traffic Pro.');
+        }
+        $siteId = (int)$this->request->getRequiredBodyParam('siteId');
+        $bot = (string)$this->request->getRequiredBodyParam('bot');
+        if (!Craft::$app->getSites()->getSiteById($siteId) || !isset(Bots::LIST[$bot])) {
+            throw new BadRequestHttpException('Unknown site or bot');
+        }
+
+        $rules = Traffic::$plugin->rules;
+        $before = $rules->fingerprint($siteId);
+        $rules->saveBot($siteId, $bot, $this->answer($this->request->getBodyParam('answer', '')));
+        $changed = $rules->fingerprint($siteId) !== $before;
+
+        $this->setSuccessFlash($changed
+            ? Traffic::t('Answer for {bot} saved. The 403 rules changed – copy the server rules again where you use them.', ['bot' => $bot])
+            : Traffic::t('Answer for {bot} saved.', ['bot' => $bot]));
+        return $this->redirectToPostedUrl();
+    }
+
+    /**
      * @return array<string,array{robots:?bool,answer:?string}>
      */
     private function collect(array $posted): array

@@ -5,6 +5,13 @@
 {% set selectedSubnavItem = 'ai' %}
 {% set crumbs = [{ label: 'AI'|t('traffic'), url: url('traffic/ai', { site: site ? site.handle : 'all', days: days }) }] %}
 
+{% set answerLabels = {
+  normal: 'The page as usual'|t('traffic'),
+  block: 'Block (403)'|t('traffic'),
+  notice: 'Notice instead of the page'|t('traffic'),
+  mark: 'Page with source note'|t('traffic'),
+} %}
+
 {% block content %}
   {% include 'traffic/_includes/styles' %}
   {% include 'traffic/_includes/filters' with { baseUrl: 'traffic/ai/bot/' ~ bot } %}
@@ -19,9 +26,35 @@
     {% endif %}
     {% if rule %}
       {% if not (info.noRobots ?? false) %}· {{ 'robots.txt:'|t('traffic') }} <strong>{{ rule.robots ? 'disallowed'|t('traffic') : 'allowed'|t('traffic') }}</strong>{% endif %}
-      · {{ 'Answer:'|t('traffic') }} <strong>{{ {normal: 'The page as usual'|t('traffic'), block: 'Block (403)'|t('traffic'), notice: 'Notice instead of the page'|t('traffic'), mark: 'Page with source note'|t('traffic')}[rule.answer] }}</strong>
+      {% if not canEdit %}· {{ 'Answer:'|t('traffic') }} <strong>{{ answerLabels[rule.answer] }}</strong>{% endif %}
     {% endif %}
   </p>
+
+  {% if canEdit %}
+    <form method="post" accept-charset="UTF-8" class="tr-bot-answer">
+      {{ csrfInput() }}
+      {{ actionInput('traffic/rules/save-bot') }}
+      {{ redirectInput('traffic/ai/bot/' ~ bot ~ '?site=' ~ site.handle ~ '&days=' ~ days) }}
+      {{ hiddenInput('siteId', site.id) }}
+      {{ hiddenInput('bot', bot) }}
+      <label for="tr-answer">{{ 'Answer to {bot} on {site}'|t('traffic', { bot: bot, site: site.name|t('site') }) }}</label>
+      <div class="select">
+        <select id="tr-answer" name="answer">
+          <option value="" {{ ownAnswer == '' ? 'selected' }}>{{ 'As the category ({answer})'|t('traffic', { answer: answerLabels[categoryAnswer] }) }}</option>
+          {% for value, label in answerLabels %}
+            <option value="{{ value }}" {{ ownAnswer == value ? 'selected' }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn submit">{{ 'Save'|t('app') }}</button>
+      <a href="{{ url('traffic/rules', { site: site.handle }) }}" class="smalltext">{{ 'All AI rules'|t('traffic') }} →</a>
+    </form>
+    {% if rule.answer in ['notice', 'mark'] %}
+      <p class="tr-note smalltext">{{ 'The texts of the notice and the source note are on the rules page.'|t('traffic') }}</p>
+    {% endif %}
+  {% elseif pro and not site and not (info.robotsOnly ?? false) %}
+    <p class="tr-note smalltext">{{ 'Pick a site above to change the answer to this bot.'|t('traffic') }}</p>
+  {% endif %}
 
   <h2>{{ 'Time of day'|t('traffic') }}</h2>
   {% include 'traffic/_includes/hours' with { categories: [info.category] } %}

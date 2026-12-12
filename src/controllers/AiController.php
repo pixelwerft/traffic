@@ -77,6 +77,11 @@ class AiController extends Controller
             'catInfo' => Bots::descriptions(),
             'timeZone' => Craft::$app->getTimeZone(),
             'rule' => $site && Traffic::$plugin->isPro() ? Traffic::$plugin->rules->effective($site->id, $bot) : null,
+            // the answer can be changed right here (Pro, one site, permission to manage the rules)
+            'canEdit' => $site && Traffic::$plugin->isPro() && empty(Bots::LIST[$bot]['robotsOnly'])
+                && Craft::$app->getUser()->checkPermission(Traffic::PERMISSION_RULES),
+            'ownAnswer' => $site ? (Traffic::$plugin->rules->forSite($site->id)["bot:$bot"]['answer'] ?? '') : '',
+            'categoryAnswer' => $site ? (Traffic::$plugin->rules->forSite($site->id)['category:' . Bots::LIST[$bot]['category']]['answer'] ?? 'normal') : 'normal',
             'pro' => Traffic::$plugin->isPro(),
         ]);
     }

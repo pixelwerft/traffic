@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+- Pro: the page of a bot has its own answer field (as the category, the page as usual, 403, notice, source note), so a
+  bot that gets on your nerves is blocked right where you see it. Needs a site picked and the permission to manage
+  the AI rules.
+
+### Changed
+- The help text of «Apply the AI rules» names the new answers.
+
 ## 1.3.0 - 2026-12-11
 
 ### Added

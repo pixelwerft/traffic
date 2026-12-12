@@ -98,6 +98,8 @@ config is locked:
     {url}». Whoever copies the page copies the note, and the visitors of the copying site read where the text comes
     from.
 
+  The answer of a single bot can also be changed on its page (AI → bot), next to its figures.
+
   Both texts can be changed per site (placeholders `{domain}`, `{url}`, `{site}`, `{date}`); the examples come in the
   language of the site. People visiting the site never get either answer, and both are sent with
   `Cache-Control: no-store` (and Blitz switched off for that request), so no cache keeps them. They work for requests

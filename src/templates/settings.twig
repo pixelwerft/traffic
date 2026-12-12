@@ -85,7 +85,7 @@
 
 {{ forms.lightswitchField({
   label: 'Apply the AI rules'|t('traffic'),
-  instructions: 'robots.txt and 403 as set under «AI rules». The rules themselves are all off until someone switches them on.'|t('traffic'),
+  instructions: 'robots.txt and the answers (403, notice, source note) as set under «AI rules» or on the page of a bot. The rules themselves are all off until someone switches them on.'|t('traffic'),
   name: 'aiControl', on: settings.aiControl,
   disabled: 'aiControl' in overridden, warning: s.warn(overridden, 'aiControl'),
 }) }}
