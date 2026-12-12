@@ -12,6 +12,14 @@ Tactical inbox. Strategic view: [ROADMAP.md](ROADMAP.md).
 - [ ] Test GA4 with a real property: overview, report, ranking presets (downloads: `fileName`, key events), sidebar block, AI referrals from GA4
 - [ ] Browser and OS logos: left out for now (trademarks of their owners). Decide whether to add neutral icons
 
+### Scraping protection (next release, with c) still open)
+
+- [ ] Legal basis in the example texts of the notice and the source note: Art. 2/10 URG, Art. 5 lit. c UWG (BGE 131 III 384), TDM reservation Art. 4(3) DSM directive / § 44b(3) UrhG, Art. 53(1)(c) AI Act. Mind Art. 24d URG (research). Draft texts are ready; legal review before they become the defaults; EU variant for German sites
+- [ ] Several source notes, separated by `---`; the variant follows from bot and page (stable for one scraper, different across the site)
+- [ ] Placeholder `{code}`: a unique, harmless-looking reference per bot, page and day; optional invisible copy in zero-width characters
+- [ ] Traces: every issued code with bot, page and date (no IP); list with a search link per code; a check field that finds visible or invisible codes in pasted text and names the origin
+- [ ] c): to be decided
+
 ### Deferred to 1.x
 
 - [ ] Fourth category «SEO bots» (AhrefsBot, SemrushBot, MJ12bot, DotBot, BLEXBot, PetalBot, DataForSeoBot, rogerbot): same detection, counting, robots.txt and 403 as the AI bots
