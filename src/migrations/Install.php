@@ -6,13 +6,15 @@ use craft\db\Migration;
 use craft\db\Table;
 
 /**
- * Four tables:
+ * Five tables:
  *
  * - `traffic_ai_daily`: one row per day, site and combination of kind, category, agent, path and status code, with
  *   counters. No IP addresses, no user agents beyond the name of the bot, no cookies.
  * - `traffic_ai_hourly`: requests of AI bots per hour, site and bot, without paths – for the time of day.
  * - `traffic_ai_rules`: the AI rules per site (robots.txt and the answer – normal, 403, notice, source note – per
  *   category and per bot).
+ * - `traffic_ai_traces`: the reference codes given to bots in a source note, with bot, page and dates – to find out
+ *   where a copy came from.
  * - `traffic_sites`: per site, whether the plugin serves robots.txt and the text it starts with, and the texts of the
  *   notice and the source note.
  */
@@ -21,6 +23,7 @@ class Install extends Migration
     public const DAILY = '{{%traffic_ai_daily}}';
     public const HOURLY = '{{%traffic_ai_hourly}}';
     public const RULES = '{{%traffic_ai_rules}}';
+    public const TRACES = '{{%traffic_ai_traces}}';
     public const SITES = '{{%traffic_sites}}';
 
     public function safeUp(): bool
@@ -48,6 +51,7 @@ class Install extends Migration
         $this->addForeignKey(null, self::DAILY, ['siteId'], Table::SITES, ['id'], 'CASCADE');
 
         self::createHourly($this);
+        self::createTraces($this);
 
         $this->createTable(self::RULES, [
             'id' => $this->primaryKey(),
@@ -72,6 +76,8 @@ class Install extends Migration
             'imprintUrl' => $this->string(255)->null(),
             'noticeText' => $this->text()->null(),
             'markText' => $this->text()->null(),
+            'markRef' => $this->boolean()->notNull()->defaultValue(true),
+            'markHidden' => $this->boolean()->notNull()->defaultValue(true),
             'dateCreated' => $this->dateTime()->notNull(),
             'dateUpdated' => $this->dateTime()->notNull(),
             'uid' => $this->uid(),
@@ -105,8 +111,29 @@ class Install extends Migration
         $migration->addForeignKey(null, self::HOURLY, ['siteId'], Table::SITES, ['id'], 'CASCADE');
     }
 
+    public static function createTraces(Migration $migration): void
+    {
+        $migration->createTable(self::TRACES, [
+            'id' => $migration->primaryKey(),
+            'code' => $migration->char(9)->notNull(),
+            'siteId' => $migration->integer()->notNull(),
+            'agent' => $migration->string(64)->notNull(),
+            'path' => $migration->string(255)->notNull(),
+            'firstDate' => $migration->date()->notNull(),
+            'lastDate' => $migration->date()->notNull(),
+            'hits' => $migration->integer()->notNull()->defaultValue(0),
+            'dateCreated' => $migration->dateTime()->notNull(),
+            'dateUpdated' => $migration->dateTime()->notNull(),
+            'uid' => $migration->uid(),
+        ]);
+        $migration->createIndex(null, self::TRACES, ['code'], true);
+        $migration->createIndex(null, self::TRACES, ['siteId', 'lastDate']);
+        $migration->addForeignKey(null, self::TRACES, ['siteId'], Table::SITES, ['id'], 'CASCADE');
+    }
+
     public function safeDown(): bool
     {
+        $this->dropTableIfExists(self::TRACES);
         $this->dropTableIfExists(self::HOURLY);
         $this->dropTableIfExists(self::DAILY);
         $this->dropTableIfExists(self::RULES);

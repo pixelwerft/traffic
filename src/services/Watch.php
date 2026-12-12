@@ -79,7 +79,7 @@ class Watch extends Component
             }
 
             if ($answer === Rules::ANSWER_MARK) {
-                $this->markAfterPrepare($site);
+                $this->markAfterPrepare($site, $bot, $path);
             }
 
             if ($blocked) {
@@ -111,22 +111,74 @@ class Watch extends Component
     /**
      * The page as usual, with the source note before the end of the main content – only for a successful HTML page.
      */
-    private function markAfterPrepare(\craft\models\Site $site): void
+    private function markAfterPrepare(\craft\models\Site $site, string $bot, string $path): void
     {
         $response = Craft::$app->getResponse();
         $this->noCache($response);
-        $response->on(\yii\web\Response::EVENT_AFTER_PREPARE, function(Event $event) use ($site) {
+        $response->on(\yii\web\Response::EVENT_AFTER_PREPARE, function(Event $event) use ($site, $bot, $path) {
             /** @var \yii\web\Response $response */
             $response = $event->sender;
             $type = (string)$response->getHeaders()->get('Content-Type', '');
             if ($response->getStatusCode() !== 200 || !is_string($response->content) || ($type !== '' && !str_contains($type, 'text/html'))) {
                 return;
             }
-            $text = Notices::fill(Traffic::$plugin->rules->site($site->id)['markText'], $this->placeholders($site));
+            $settings = Traffic::$plugin->rules->site($site->id);
+            $text = Notices::pick(Notices::variants($settings['markText']), $bot . '|' . $path);
+            $code = Notices::code($site->id, $bot, $path);
+            if ($settings['markRef'] && !str_contains($text, '{code}')) {
+                $text .= ' Ref. {code}';
+            }
+            $traced = str_contains($text, '{code}') || $settings['markHidden'];
+            $text = Notices::fill($text, $this->placeholders($site) + ['code' => $code]);
+            if ($settings['markHidden']) {
+                $text .= Notices::hidden($code);
+            }
             $response->content = Notices::mark($response->content, $text, $this->pageUrl());
+            if ($traced) {
+                $this->recordTrace($code, $site->id, $bot, $path);
+            }
             // templates may have set their own cache headers in the meantime
             $this->noCache($response);
         });
+    }
+
+    /**
+     * Keeps a reference code that went out, with bot, page and the first and last day.
+     */
+    private function recordTrace(string $code, int $siteId, string $bot, string $path): void
+    {
+        try {
+            $today = (new DateTime('now', new \DateTimeZone(Craft::$app->getTimeZone())))->format('Y-m-d');
+            Db::upsert(Install::TRACES, [
+                'code' => $code,
+                'siteId' => $siteId,
+                'agent' => mb_substr($bot, 0, 64),
+                'path' => $path,
+                'firstDate' => $today,
+                'lastDate' => $today,
+                'hits' => 1,
+            ], [
+                'lastDate' => $today,
+                'hits' => new Expression(Install::TRACES . '.[[hits]] + 1'),
+            ]);
+        } catch (\Throwable $e) {
+            Craft::warning('Could not keep a trace: ' . $e->getMessage(), __METHOD__);
+        }
+    }
+
+    /**
+     * Traces, newest first, optionally only the given codes.
+     *
+     * @param string[]|null $codes
+     * @return array<int,array<string,mixed>>
+     */
+    public function traces(?array $codes = null, int $limit = 200): array
+    {
+        $query = (new Query())->from(Install::TRACES)->orderBy(['lastDate' => SORT_DESC, 'id' => SORT_DESC])->limit($limit);
+        if ($codes !== null) {
+            $query->where(['code' => $codes ?: ['']]);
+        }
+        return $query->all();
     }
 
     /**

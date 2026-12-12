@@ -10,6 +10,14 @@ All notable changes to this project are documented in this file. The format is b
 - Pro: the page of a bot has its own answer field (as the category, the page as usual, 403, notice, source note), so a
   bot that gets on your nerves is blocked right where you see it. Needs a site picked and the permission to manage
   the AI rules.
+- Pro: the source note comes in variants – eleven examples in English and German, or your own, separated by a line
+  `---`. A bot always gets the same variant on the same page, different pages get different ones, so a copier cannot
+  filter out one sentence.
+- Pro: a reference with the source note (`Ref. XXXX-XXXX`, or `{code}` where you want it), the same for a bot and a
+  page every time and unique enough to search the web for. Optionally hidden as well, in invisible characters that
+  usually survive copy and paste.
+- Pro: «Traces» lists every reference given out (bot, page, first and last day, no IP) with a web search link, and
+  finds the references in a text pasted from another site – visible or hidden – and names where it came from.
 
 ### Changed
 - The help text of «Apply the AI rules» names the new answers.

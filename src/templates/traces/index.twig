@@ -1,0 +1,75 @@
+{# Traces: the reference codes given to bots in source notes, and a check field for copied text. #}
+{% extends '_layouts/cp' %}
+
+{% set title = 'Traces'|t('traffic') %}
+{% set selectedSubnavItem = 'traces' %}
+
+{% block content %}
+  {% include 'traffic/_includes/styles' %}
+  {% if not pro %}
+    {% include 'traffic/_includes/pro' with { message: 'Traces are part of Traffic Pro.'|t('traffic') } %}
+  {% endif %}
+
+  <p class="tr-note">{{ 'A bot set to «Page with source note» gets a reference with the note: visible (Ref. XXXX-XXXX) and, if switched on, hidden in invisible characters. It is the same for a bot and a page every time. Search for a reference on the web to find copies, or paste a text from another site below to see where it came from.'|t('traffic') }}</p>
+
+  <h2>{{ 'Check a text'|t('traffic') }}</h2>
+  <form method="post" accept-charset="UTF-8">
+    {{ csrfInput() }}
+    {{ actionInput('traffic/traces/check') }}
+    <textarea name="text" rows="6" class="text fullwidth" placeholder="{{ 'Paste the text from the other site here – the whole passage, so hidden characters come along.'|t('traffic') }}">{{ text }}</textarea>
+    <p><button type="submit" class="btn submit">{{ 'Check'|t('traffic') }}</button></p>
+  </form>
+
+  {% if found is not null %}
+    {% if found|length == 0 %}
+      <p class="tr-callout">{{ 'No reference found in this text. It may come from a page without a source note, or the reference was removed (rewritten text loses it too).'|t('traffic') }}</p>
+    {% else %}
+      <table class="data fullwidth" style="margin-bottom: 24px;">
+        <thead><tr><th>{{ 'Reference'|t('traffic') }}</th><th>{{ 'Found'|t('traffic') }}</th><th>{{ 'Bot'|t('traffic') }}</th><th>{{ 'Page'|t('traffic') }}</th><th>{{ 'First given'|t('traffic') }}</th><th>{{ 'Last given'|t('traffic') }}</th></tr></thead>
+        <tbody>
+        {% for code, how in found %}
+          {% set t = matches[code] ?? null %}
+          <tr>
+            <td><code>{{ code }}</code></td>
+            <td>{{ how|split(', ')|map(h => h == 'hidden' ? 'hidden'|t('traffic') : 'visible'|t('traffic'))|join(', ') }}</td>
+            {% if t %}
+              {% set s = sites.getSiteById(t.siteId) %}
+              <td><a href="{{ url('traffic/ai/bot/' ~ t.agent, { site: s ? s.handle : 'all' }) }}">{{ t.agent }}</a></td>
+              <td class="tr-path"><a href="{{ s ? siteUrl(t.path|trim('/'), null, null, s.id) : t.path }}" target="_blank" rel="noopener"><code>{{ t.path }}</code></a></td>
+              <td>{{ t.firstDate|date('short') }}</td>
+              <td>{{ t.lastDate|date('short') }}</td>
+            {% else %}
+              <td colspan="4" class="light">{{ 'Looks like a reference, but this site never gave it out.'|t('traffic') }}</td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  {% endif %}
+
+  <h2>{{ 'References given out'|t('traffic') }}</h2>
+  {% if traces|length %}
+    <table class="data fullwidth">
+      <thead><tr><th>{{ 'Reference'|t('traffic') }}</th><th>{{ 'Bot'|t('traffic') }}</th><th>{{ 'Page'|t('traffic') }}</th>{% if sites.allSites|length > 1 %}<th>{{ 'Site'|t('traffic') }}</th>{% endif %}<th>{{ 'First given'|t('traffic') }}</th><th>{{ 'Last given'|t('traffic') }}</th><th class="tr-num">{{ 'Times'|t('traffic') }}</th><th></th></tr></thead>
+      <tbody>
+      {% for t in traces %}
+        {% set s = sites.getSiteById(t.siteId) %}
+        <tr>
+          <td><code>{{ t.code }}</code></td>
+          <td><a href="{{ url('traffic/ai/bot/' ~ t.agent, { site: s ? s.handle : 'all' }) }}">{{ t.agent }}</a></td>
+          <td class="tr-path"><code>{{ t.path }}</code></td>
+          {% if sites.allSites|length > 1 %}<td>{{ s ? s.name|t('site') : '–' }}</td>{% endif %}
+          <td>{{ t.firstDate|date('short') }}</td>
+          <td>{{ t.lastDate|date('short') }}</td>
+          <td class="tr-num">{{ t.hits|number }}</td>
+          <td><a href="https://www.google.com/search?q={{ ('"' ~ t.code ~ '"')|url_encode }}" target="_blank" rel="noopener">{{ 'Search the web'|t('traffic') }} →</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="tr-note smalltext">{{ 'The newest 200. A search finds copies only once a search engine has indexed the other site.'|t('traffic') }}</p>
+  {% else %}
+    <p class="light">{{ 'No reference given out yet. Set a bot or a category to «Page with source note» on the rules page.'|t('traffic') }}</p>
+  {% endif %}
+{% endblock %}

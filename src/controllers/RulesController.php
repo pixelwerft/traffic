@@ -77,6 +77,8 @@ class RulesController extends Controller
             trim((string)$this->request->getBodyParam('imprintUrl', '')),
             (string)$this->request->getBodyParam('noticeText', ''),
             (string)$this->request->getBodyParam('markText', ''),
+            (bool)$this->request->getBodyParam('markRef'),
+            (bool)$this->request->getBodyParam('markHidden'),
         );
 
         // the server rules are copies: say so when the 403 rules changed

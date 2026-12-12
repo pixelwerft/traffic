@@ -94,13 +94,19 @@ config is locked:
   - **Notice instead of the page** – a short page saying the content is protected by copyright and may not be copied
     or used for AI, with a link to the original. Meant for the bot and whoever runs it.
   - **Page with source note** – the page as usual, with a plain paragraph at the end of the main content (`<main>`,
-    else `<article>`, else `<body>`): «This text comes from {domain} and was copied without permission. The original:
-    {url}». Whoever copies the page copies the note, and the visitors of the copying site read where the text comes
-    from.
+    else `<article>`, else `<body>`), e.g. «This text was copied from {domain}. Its publication on this platform was
+    not authorized by {domain}. The original is available at {url}.» Whoever copies the page copies the note, and the
+    visitors of the copying site read where the text comes from.
+
+    The note comes in variants (eleven examples, or your own separated by a line `---`): a bot always gets the same
+    one on the same page, different pages get different ones. A reference follows (`Ref. 4K7Q-92XM`, or `{code}`
+    where you want it), the same for a bot and a page every time, and optionally the same reference hidden in
+    invisible characters. **Traffic → Traces** lists each reference given out with a web search link, and reads the
+    references in a text pasted from another site: which bot fetched which page, and when.
 
   The answer of a single bot can also be changed on its page (AI → bot), next to its figures.
 
-  Both texts can be changed per site (placeholders `{domain}`, `{url}`, `{site}`, `{date}`); the examples come in the
+  Both texts can be changed per site (placeholders `{domain}`, `{url}`, `{site}`, `{date}`, `{code}`); the examples come in the
   language of the site. People visiting the site never get either answer, and both are sent with
   `Cache-Control: no-store` (and Blitz switched off for that request), so no cache keeps them. They work for requests
   that reach Craft – not for pages from a static cache or a CDN.

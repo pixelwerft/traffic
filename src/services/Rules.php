@@ -269,7 +269,7 @@ class Rules extends Component
     /**
      * The notice and source note texts are the examples in the language of the site until someone changes them.
      *
-     * @return array{serveRobots:bool,robotsBase:string,imprintUrl:string,noticeText:string,markText:string}
+     * @return array{serveRobots:bool,robotsBase:string,imprintUrl:string,noticeText:string,markText:string,markRef:bool,markHidden:bool}
      */
     public function site(int $siteId): array
     {
@@ -281,10 +281,12 @@ class Rules extends Component
             'imprintUrl' => (string)($row['imprintUrl'] ?? ''),
             'noticeText' => trim((string)($row['noticeText'] ?? '')) ?: Notices::exampleNotice($language),
             'markText' => trim((string)($row['markText'] ?? '')) ?: Notices::exampleMark($language),
+            'markRef' => (bool)($row['markRef'] ?? true),
+            'markHidden' => (bool)($row['markHidden'] ?? true),
         ];
     }
 
-    public function saveSite(int $siteId, bool $serveRobots, string $robotsBase, string $imprintUrl, ?string $noticeText = null, ?string $markText = null): void
+    public function saveSite(int $siteId, bool $serveRobots, string $robotsBase, string $imprintUrl, ?string $noticeText = null, ?string $markText = null, ?bool $markRef = null, ?bool $markHidden = null): void
     {
         $row = [
             'siteId' => $siteId,
@@ -297,6 +299,12 @@ class Rules extends Component
         }
         if ($markText !== null) {
             $row['markText'] = trim($markText) ?: null;
+        }
+        if ($markRef !== null) {
+            $row['markRef'] = $markRef;
+        }
+        if ($markHidden !== null) {
+            $row['markHidden'] = $markHidden;
         }
         Db::upsert(Install::SITES, $row);
         Craft::$app->getCache()->delete(self::CACHE_ROBOTS_SITES);

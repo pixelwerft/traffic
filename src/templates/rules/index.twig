@@ -85,7 +85,7 @@
 
   <h2 style="margin-top: 28px;">{{ 'Notice and source note'|t('traffic') }}</h2>
   <p class="tr-note">{{ 'Instead of refusing a bot, give it the source. «Notice instead of the page» answers with the text below instead of the content. «Page with source note» sends the page as usual, with the second text as a plain paragraph at the end of the main content – whoever copies the page copies the note, and the visitors of the copying site read where the text comes from. People visiting your site never see either: both answers go only to the bots set to them, and are never cached.'|t('traffic') }}</p>
-  <p class="tr-note">{{ 'Placeholders: {list}. Leave a field empty to go back to the example.'|t('traffic', { list: '{domain}, {url}, {site}, {date}' }) }}</p>
+  <p class="tr-note">{{ 'Placeholders: {list}. Leave a field empty to go back to the example.'|t('traffic', { list: '{domain}, {url}, {site}, {date}, {code}' }) }}</p>
 
   {{ forms.textareaField({
     label: 'Notice instead of the page'|t('traffic'),
@@ -97,10 +97,24 @@
 
   {{ forms.textareaField({
     label: 'Source note'|t('traffic'),
-    instructions: 'For the visitors of a site that copies the page. Keep it short; it is added to the end of the main content (`<main>`, else `<article>`, else `<body>`).'|t('traffic'),
+    instructions: 'For the visitors of a site that copies the page. Keep it short; it is added to the end of the main content (`<main>`, else `<article>`, else `<body>`). Several variants: separate them with a line `---`. A bot always gets the same variant on the same page, different pages get different ones – so a copier cannot filter out one sentence.'|t('traffic'),
     name: 'markText',
     value: robots.markText,
-    rows: 3,
+    rows: 12,
+  }) }}
+
+  {{ forms.lightswitchField({
+    label: 'Add a reference'|t('traffic'),
+    instructions: 'Adds «Ref. XXXX-XXXX» to the note (or put {code} where you want it). The reference is the same for a bot and a page every time, harmless to look at and unique – search for it on the web to find copies. Listed under «Traces».'|t('traffic'),
+    name: 'markRef',
+    on: robots.markRef,
+  }) }}
+
+  {{ forms.lightswitchField({
+    label: 'Hide the reference as well'|t('traffic'),
+    instructions: 'The same reference in invisible characters at the end of the note. They usually survive copy and paste and stay when someone deletes the visible reference. Paste a copied text under «Traces» to read it.'|t('traffic'),
+    name: 'markHidden',
+    on: robots.markHidden,
   }) }}
 
   <p class="tr-note smalltext">{{ 'Both answers work for requests that reach Craft. Pages served from a static cache (e.g. Blitz static files) or a CDN get no note. The server rules below cover only the 403.'|t('traffic') }}</p>

@@ -55,7 +55,7 @@ class Traffic extends Plugin
 
     public static Traffic $plugin;
 
-    public string $schemaVersion = '1.3.0';
+    public string $schemaVersion = '1.4.0';
     public bool $hasCpSettings = true;
     public bool $hasReadOnlyCpSettings = true;
 
@@ -218,6 +218,9 @@ class Traffic extends Plugin
         ];
         if ($user->checkPermission(self::PERMISSION_RULES)) {
             $item['subnav']['rules'] = ['label' => self::t('AI rules'), 'url' => 'traffic/rules'];
+            if ($this->isPro()) {
+                $item['subnav']['traces'] = ['label' => self::t('Traces'), 'url' => 'traffic/traces'];
+            }
         }
         if ($user->getIsAdmin()) {
             $item['subnav']['settings'] = ['label' => self::t('Settings'), 'url' => 'settings/plugins/traffic'];
@@ -316,6 +319,7 @@ class Traffic extends Plugin
             $event->rules['traffic/ai'] = 'traffic/ai/index';
             $event->rules['traffic/ai/bot/<bot:[^\/]+>'] = 'traffic/ai/bot';
             $event->rules['traffic/rules'] = 'traffic/rules/index';
+            $event->rules['traffic/traces'] = 'traffic/traces/index';
         });
     }
 
