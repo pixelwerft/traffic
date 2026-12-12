@@ -72,4 +72,42 @@
   {% else %}
     <p class="light">{{ 'This bot has not come by in this period.'|t('traffic') }}</p>
   {% endif %}
+
+  <h2 style="margin-top: 28px;">{{ 'Single requests'|t('traffic') }}</h2>
+  {% if requests|length %}
+    {% set sitesService = craft.app.sites %}
+    <table class="data fullwidth tr-requests">
+      <thead><tr>
+        <th>{{ 'Time'|t('traffic') }}</th>
+        {% if not site %}<th>{{ 'Site'|t('traffic') }}</th>{% endif %}
+        <th>{{ 'IP address'|t('traffic') }}</th>
+        <th>{{ 'Page'|t('traffic') }}</th>
+        <th>{{ 'Answer'|t('traffic') }}</th>
+        <th>{{ 'User agent'|t('traffic') }}</th>
+      </tr></thead>
+      <tbody>
+      {% for r in requests %}
+        {% set rs = sitesService.getSiteByHandle(r.site) %}
+        <tr>
+          <td class="nowrap">{{ r.time|date('short') }} {{ r.time|time('medium') }}</td>
+          {% if not site %}<td>{{ rs ? rs.name|t('site') : r.site }}</td>{% endif %}
+          <td class="nowrap">
+            <code>{{ r.ip }}</code>
+            {% if canRules and rs and r.ip != '-' %}
+              <a class="smalltext" href="{{ url('traffic/rules', { site: rs.handle, exceptionIp: r.ip }) }}#exceptions" title="{{ 'Let this address through whatever the rules say'|t('traffic') }}">{{ 'As exception'|t('traffic') }}</a>
+            {% endif %}
+          </td>
+          <td class="tr-path"><code>{{ r.path }}</code></td>
+          <td class="nowrap">{{ answerLabels[r.answer] ?? r.answer }}{% if r.exception %} <span class="light">({{ 'exception {name}'|t('traffic', { name: r.exception }) }})</span>{% endif %}</td>
+          <td class="tr-ua smalltext">{{ r.ua }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="tr-note smalltext">{{ 'The newest {n} in this period, from the request log. Times in the time zone {tz}.'|t('traffic', { n: requests|length, tz: timeZone }) }}</p>
+  {% elseif requestLog %}
+    <p class="light">{{ 'No request of this bot in the request log for this period. The log only holds requests since it was switched on.'|t('traffic') }}</p>
+  {% else %}
+    <p class="light">{{ 'Time and IP address of single requests are shown here once the request log is switched on in the settings («Log each request of a bot»).'|t('traffic') }}</p>
+  {% endif %}
 {% endblock %}

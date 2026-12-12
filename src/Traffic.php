@@ -111,6 +111,9 @@ class Traffic extends Plugin
             $event->types[] = RankedWidget::class;
         });
         Craft::$app->getView()->registerTwigExtension(new Extension());
+        Event::on(\craft\services\Gc::class, \craft\services\Gc::EVENT_RUN, function() {
+            \pixelwerft\traffic\helpers\RequestLog::cleanup($this->getSettings()->requestLogDays);
+        });
 
         if (Craft::$app instanceof WebApplication) {
             Event::on(WebApplication::class, WebApplication::EVENT_BEFORE_REQUEST, function() {

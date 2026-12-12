@@ -10,6 +10,7 @@ use DateTime;
 use pixelwerft\traffic\helpers\Bots;
 use pixelwerft\traffic\helpers\Notices;
 use pixelwerft\traffic\helpers\Referrals;
+use pixelwerft\traffic\helpers\RequestLog;
 use pixelwerft\traffic\migrations\Install;
 use pixelwerft\traffic\Traffic;
 use yii\base\Component;
@@ -47,7 +48,7 @@ class Watch extends Component
 
         // AI control is part of Pro; Lite only counts
         $control = $settings->aiControl && Traffic::$plugin->isPro();
-        $bot = ($settings->aiWatch || $control) ? Bots::match($request->getUserAgent()) : null;
+        $bot = ($settings->aiWatch || $control || $settings->requestLog) ? Bots::match($request->getUserAgent()) : null;
         // a scraper tool on the server itself is the site's own job (cache warmer, cron, health check)
         if ($bot !== null && Bots::category($bot) === Bots::SCRAPER && $this->fromThisServer()) {
             $bot = null;
@@ -55,6 +56,7 @@ class Watch extends Component
         if ($bot !== null) {
             $disallowed = false;
             $answer = Rules::ANSWER_NORMAL;
+            $exception = null;
             // robots.txt itself stays open, so a bot can read what it is asked to do
             if ($control && $path !== '/robots.txt') {
                 $rule = Traffic::$plugin->rules->effective($site->id, $bot);
@@ -75,6 +77,18 @@ class Watch extends Component
             }
             $blocked = $answer === Rules::ANSWER_BLOCK;
             $category = Bots::category($bot) ?? Bots::TRAINING;
+
+            if ($settings->requestLog) {
+                RequestLog::write([
+                    'site' => $site->handle,
+                    'ip' => (string)$request->getUserIP(),
+                    'bot' => $bot,
+                    'answer' => $answer,
+                    'path' => $path,
+                    'ua' => (string)$request->getUserAgent(),
+                    'exception' => $exception['name'] ?? null,
+                ], $settings->requestLogDays);
+            }
 
             if ($answer === Rules::ANSWER_NOTICE) {
                 if ($settings->aiWatch) {

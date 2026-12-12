@@ -27,6 +27,17 @@ class Settings extends Model
     public bool $aiReferrals = true;
 
     /**
+     * @var bool Log each request of a bot or scraper tool (time, IP address, page, answer, user agent) to
+     * storage/logs/traffic-bots-<date>.log. Off by default: IP addresses are personal data.
+     */
+    public bool $requestLog = false;
+
+    /**
+     * @var int Days the request log is kept.
+     */
+    public int $requestLogDays = 30;
+
+    /**
      * @var bool Apply the AI rules: robots.txt and 403 for blocked bots. The rules themselves are kept per site in
      * the database and are all off until someone switches them on.
      */
@@ -83,7 +94,8 @@ class Settings extends Model
     protected function defineRules(): array
     {
         return [
-            [['showInNav', 'aiWatch', 'aiReferrals', 'aiControl', 'compact', 'slimBars'], 'boolean'],
+            [['showInNav', 'aiWatch', 'aiReferrals', 'aiControl', 'requestLog', 'compact', 'slimBars'], 'boolean'],
+            [['requestLogDays'], 'integer', 'min' => 1, 'max' => 365],
             [['colourScheme'], 'in', 'range' => ['blue', 'ocean', 'forest', 'sunset', 'mono']],
             [['cacheDuration'], 'integer', 'min' => 0],
             [['ga4Credentials'], 'string'],

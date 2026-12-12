@@ -16,6 +16,7 @@ category.
 | AI watch: AI bots by category, visits from AI services, «AI» page, AI figures per page | ✓ | ✓ |
 | Google Analytics 4 dashboard widgets | ✓ | ✓ |
 | Page performance in the sidebar of the edit screen | ✓ | ✓ |
+| Request log: time and IP address of each bot request | ✓ | ✓ |
 | Sites | primary site | all sites |
 | AI rules: robots.txt and an answer (403, copyright notice, source note) per bot and category | – | ✓ |
 | Server rules for Apache, Nginx and Cloudflare | – | ✓ |
@@ -110,6 +111,10 @@ config is locked:
   language of the site. People visiting the site never get either answer, and both are sent with
   `Cache-Control: no-store` (and Blitz switched off for that request), so no cache keeps them. They work for requests
   that reach Craft – not for pages from a static cache or a CDN.
+- **Request log** (free, off by default) – time, IP address, page, answer and user agent of every request of a bot or
+  scraper tool, one file per day in `storage/logs/traffic-bots-<date>.log` next to Craft's logs, deleted after a set
+  number of days (30 by default; also on Craft's garbage collection). The page of a bot shows the newest 100 requests.
+  People visiting the site are never logged. IP addresses are personal data, so mention the log in the privacy policy.
 - **Exceptions** – let a partner through whatever the rules say: with a secret key the plugin makes (sent in the
   header `X-Traffic-Key`) or by IP address or range (`203.0.113.0/24`, IPv6 too). A user agent alone proves nothing,
   so neither relies on it. The exceptions are part of the Apache, Nginx and Cloudflare rules, and the rules page shows
@@ -173,6 +178,8 @@ return [
     'aiWatch' => true,      // count AI bots
     'aiReferrals' => true,  // count visits referred by AI services
     'aiControl' => true,    // apply the AI rules (all rules are off by default)
+    'requestLog' => false,  // log each bot request with time and IP address to storage/logs
+    'requestLogDays' => 30, // days the request log is kept
     'ga4Credentials' => '$TRAFFIC_GA4_CREDENTIALS', // path to the JSON key, or the JSON itself
     'ga4PropertyIds' => ['default' => '$GA4_PROPERTY_ID'], // per site handle
     'cacheDuration' => 3600,

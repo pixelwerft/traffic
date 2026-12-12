@@ -84,6 +84,21 @@
 }) }}
 
 {{ forms.lightswitchField({
+  label: 'Log each request of a bot'|t('traffic'),
+  instructions: 'Writes time, IP address, page, answer and user agent of every request of a recognised bot or scraper tool to {file}, and shows the newest on the page of the bot. People visiting the site are never logged. IP addresses are personal data: mention the log in your privacy policy.'|t('traffic', { file: '<code>storage/logs/traffic-bots-…log</code>' })|raw,
+  name: 'requestLog', on: settings.requestLog,
+  disabled: 'requestLog' in overridden, warning: s.warn(overridden, 'requestLog'),
+}) }}
+
+{{ forms.textField({
+  label: 'Keep the request log for'|t('traffic'),
+  instructions: 'Days; older files are deleted.'|t('traffic'),
+  name: 'requestLogDays', value: settings.requestLogDays, type: 'number', min: 1, max: 365, size: 5,
+  disabled: 'requestLogDays' in overridden, warning: s.warn(overridden, 'requestLogDays'),
+  errors: settings.getErrors('requestLogDays'),
+}) }}
+
+{{ forms.lightswitchField({
   label: 'Apply the AI rules'|t('traffic'),
   instructions: 'robots.txt and the answers (403, notice, source note) as set under «AI rules» or on the page of a bot. The rules themselves are all off until someone switches them on.'|t('traffic'),
   name: 'aiControl', on: settings.aiControl,

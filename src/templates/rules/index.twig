@@ -179,12 +179,13 @@
     </table>
   {% endif %}
   <div class="tr-exception-new">
+    {% set prefillIp = craft.app.request.getQueryParam('exceptionIp') %}
     {{ forms.textField({ label: 'New exception'|t('traffic'), name: 'exception[name]', placeholder: 'Name, e.g. the partner'|t('traffic') }) }}
-    {{ forms.selectField({ label: 'By'|t('traffic'), name: 'exception[kind]', options: [
+    {{ forms.selectField({ label: 'By'|t('traffic'), name: 'exception[kind]', value: prefillIp ? 'ip' : 'key', options: [
       { value: 'key', label: 'Secret key (made when you save)'|t('traffic') },
       { value: 'ip', label: 'IP address or range'|t('traffic') },
     ] }) }}
-    {{ forms.textField({ label: 'IP address or range'|t('traffic'), name: 'exception[ip]', placeholder: '203.0.113.7 / 203.0.113.0/24', class: 'code' }) }}
+    {{ forms.textField({ label: 'IP address or range'|t('traffic'), name: 'exception[ip]', value: prefillIp, placeholder: '203.0.113.7 / 203.0.113.0/24', class: 'code' }) }}
   </div>
   <p class="tr-note smalltext">{{ 'Behind a proxy or load balancer, Craft needs to know it (trustedHosts / ipHeaders) to see the real IP address – Nginx needs the realip module for the same reason.'|t('traffic') }}</p>
 

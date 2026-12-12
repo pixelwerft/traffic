@@ -83,6 +83,10 @@ class AiController extends Controller
             'ownAnswer' => $site ? (Traffic::$plugin->rules->forSite($site->id)["bot:$bot"]['answer'] ?? '') : '',
             'categoryAnswer' => $site ? (Traffic::$plugin->rules->forSite($site->id)['category:' . Bots::LIST[$bot]['category']]['answer'] ?? 'normal') : 'normal',
             'pro' => Traffic::$plugin->isPro(),
+            // single requests with time and IP address, if the request log is on (free, like all figures)
+            'requestLog' => Traffic::$plugin->getSettings()->requestLog,
+            'requests' => \pixelwerft\traffic\helpers\RequestLog::read($bot, $site?->handle, $from, 100),
+            'canRules' => Traffic::$plugin->isPro() && Craft::$app->getUser()->checkPermission(Traffic::PERMISSION_RULES),
         ]);
     }
 

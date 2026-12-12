@@ -22,6 +22,10 @@ All notable changes to this project are documented in this file. The format is b
   `X-Traffic-Key` or by IP address or range. They are part of the Apache, Nginx and Cloudflare rules too, and each
   shows when it was last used.
 
+- Request log (free, off by default): time, IP address, page, answer and user agent of every request of a bot or
+  scraper tool, one file per day in `storage/logs/traffic-bots-<date>.log`, kept for a set number of days (30 by
+  default). The page of a bot lists the newest 100; in Pro, an address becomes an exception with one click.
+
 ### Changed
 - The help text of «Apply the AI rules» names the new answers.
 
