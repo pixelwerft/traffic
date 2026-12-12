@@ -122,9 +122,14 @@ config is locked:
   number of days (30 by default; also on Craft's garbage collection). The page of a bot shows the newest 100 requests.
   People visiting the site are never logged. IP addresses are personal data, so mention the log in the privacy policy.
 - **Exceptions** – let a partner through whatever the rules say: with a secret key the plugin makes (sent in the
-  header `X-Traffic-Key`) or by IP address or range (`203.0.113.0/24`, IPv6 too). A user agent alone proves nothing,
-  so neither relies on it. The exceptions are part of the Apache, Nginx and Cloudflare rules, and the rules page shows
-  when each was last used.
+  header `X-Traffic-Key`, or added to a link as `?traffic_key=…`) or by IP address or range (`203.0.113.0/24`, IPv6
+  too). A user agent alone proves nothing, so neither relies on it. The exceptions are part of the Apache, Nginx and
+  Cloudflare rules. The rules page shows when each was last used and how often, and the request log names it – also
+  for visits the rules would have let through anyway, so you see every visit of the partner.
+  The link is for fetchers whose headers only their vendor controls, such as a chatbot fetching a link pasted into
+  it. Such a key ends up in chat histories and server logs, so give it an exception of its own and remove it when it
+  has leaked. It only gets a bot past the 403, the notice and the source note: robots.txt is read without the key, so
+  a disallow there still applies, and a link the bot follows from the page no longer carries it.
 - **«Disallowed, but still crawling»** – the AI page flags bots that keep coming although robots.txt disallows them.
 
 The plugin can serve `/robots.txt` for a site (a base text plus the AI rules, with an optional comment linking to the

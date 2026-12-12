@@ -9,7 +9,8 @@ namespace pixelwerft\traffic\helpers;
  * The snippets are built from the saved rules; they have to be copied again after the rules change.
  *
  * /robots.txt always stays open, so a bot can still read what it is asked to do. Exceptions stay open too: a request
- * with one of the keys in the `X-Traffic-Key` header, or from one of the listed IP addresses or ranges.
+ * with one of the keys in the `X-Traffic-Key` header or the `traffic_key` URL parameter, or from one of the listed IP
+ * addresses or ranges.
  */
 final class ServerRules
 {
@@ -55,7 +56,7 @@ final class ServerRules
     /**
      * @param string[] $tokens user agent tokens to block
      * @param string|null $host limit the rule to this host (when several sites share one server), or null
-     * @param string[] $keys secret keys that let a request through (header X-Traffic-Key)
+     * @param string[] $keys secret keys that let a request through (header X-Traffic-Key or URL parameter traffic_key)
      * @param string[] $ips IP addresses or ranges that are let through
      */
     public static function build(string $format, array $tokens, string $siteHandle, ?string $host = null, array $keys = [], array $ips = []): string
@@ -88,6 +89,7 @@ final class ServerRules
         $lines[] = '    RewriteCond %{REQUEST_URI} !^/robots\.txt$';
         if ($keys) {
             $lines[] = '    RewriteCond %{HTTP:X-Traffic-Key} !^(' . implode('|', $keys) . ')$';
+            $lines[] = '    RewriteCond %{QUERY_STRING} !(^|&)traffic_key=(' . implode('|', $keys) . ')(&|$)';
         }
         foreach ($ips as $ip) {
             $lines[] = '    RewriteCond expr "! -R \'' . $ip . '\'"';
@@ -126,6 +128,7 @@ final class ServerRules
         $lines[] = "if (\$uri = /robots.txt) { set $var 0; }";
         foreach ($keys as $key) {
             $lines[] = "if (\$http_x_traffic_key = \"$key\") { set $var 0; }";
+            $lines[] = "if (\$arg_traffic_key = \"$key\") { set $var 0; }";
         }
         if ($ips) {
             $lines[] = "if ({$var}_allow) { set $var 0; }";
@@ -148,6 +151,10 @@ final class ServerRules
         $parts[] = '(http.request.uri.path ne "/robots.txt")';
         if ($keys) {
             $parts[] = '(not any(http.request.headers["x-traffic-key"][*] in {' . implode(' ', array_map(fn($k) => '"' . $k . '"', $keys)) . '}))';
+            // `contains` on the query works on every plan; a key is 40 random hex digits, so a substring is safe enough
+            foreach ($keys as $key) {
+                $parts[] = '(not http.request.uri.query contains "traffic_key=' . $key . '")';
+            }
         }
         if ($ips) {
             $parts[] = '(not ip.src in {' . implode(' ', $ips) . '})';

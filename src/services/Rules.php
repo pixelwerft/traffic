@@ -36,10 +36,15 @@ class Rules extends Component
     public const ANSWER_MARK = 'mark';
     public const ANSWERS = [self::ANSWER_NORMAL, self::ANSWER_BLOCK, self::ANSWER_NOTICE, self::ANSWER_MARK];
 
-    /** Exceptions: a partner sends a secret key in this header, or comes from a listed IP address or range. */
+    /**
+     * Exceptions: a partner sends a secret key in this header or URL parameter, or comes from a listed IP address or
+     * range. The parameter is for fetchers whose headers nobody but their vendor controls (a chatbot fetching a link
+     * pasted into it): the key travels in the link itself.
+     */
     public const EXCEPTION_KEY = 'key';
     public const EXCEPTION_IP = 'ip';
     public const KEY_HEADER = 'X-Traffic-Key';
+    public const KEY_PARAM = 'traffic_key';
 
     /** @var array<int,array<int,array<string,mixed>>> */
     private array $exceptionMemo = [];
@@ -344,7 +349,8 @@ class Rules extends Component
     }
 
     /**
-     * The exception a request falls under: its key header matches a key, or its IP lies in a listed address or range.
+     * The exception a request falls under: its key (header or URL parameter) matches a key, or its IP lies in a listed
+     * address or range.
      *
      * @return array<string,mixed>|null
      */

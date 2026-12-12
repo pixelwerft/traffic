@@ -65,17 +65,18 @@ class Watch extends Component
                 $rule = Traffic::$plugin->rules->effective($site->id, $bot);
                 $disallowed = $rule['robots'];
                 $answer = $rule['answer'];
-                // a partner with a key or from a listed address gets the page as usual, whatever the rules say
-                if ($answer !== Rules::ANSWER_NORMAL) {
-                    $exception = Traffic::$plugin->rules->exceptionFor(
-                        $site->id,
-                        $request->getHeaders()->get(Rules::KEY_HEADER),
-                        $request->getUserIP(),
-                    );
-                    if ($exception !== null) {
-                        $answer = Rules::ANSWER_NORMAL;
-                        Traffic::$plugin->rules->touchException((int)$exception['id']);
-                    }
+                // a partner with a key (header or link) or from a listed address gets the page as usual, whatever the
+                // rules say. Checked even when the rules let the bot through anyway, so the rules page and the request
+                // log show every visit of the partner.
+                $key = $request->getHeaders()->get(Rules::KEY_HEADER) ?? $request->getQueryParam(Rules::KEY_PARAM);
+                $exception = Traffic::$plugin->rules->exceptionFor(
+                    $site->id,
+                    is_string($key) ? $key : null,
+                    $request->getUserIP(),
+                );
+                if ($exception !== null) {
+                    $answer = Rules::ANSWER_NORMAL;
+                    Traffic::$plugin->rules->touchException((int)$exception['id']);
                 }
             }
             $blocked = $answer === Rules::ANSWER_BLOCK;

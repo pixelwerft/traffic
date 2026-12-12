@@ -19,8 +19,9 @@ All notable changes to this project are documented in this file. The format is b
 - Pro: «Traces» lists every reference given out (bot, page, first and last day, no IP) with a web search link, and
   finds the references in a text pasted from another site – visible or hidden – and names where it came from.
 - Pro: exceptions per site – a partner is let through whatever the rules say, with a secret key in the header
-  `X-Traffic-Key` or by IP address or range. They are part of the Apache, Nginx and Cloudflare rules too, and each
-  shows when it was last used.
+  `X-Traffic-Key` or in a link (`?traffic_key=…`, for a chatbot fetching a pasted link), or by IP address or range.
+  They are part of the Apache, Nginx and Cloudflare rules too, and each shows when it was last used and how often –
+  also for visits the rules would have let through anyway.
 
 - Request log (free, off by default): time, IP address, page, answer and user agent of every request of a bot or
   scraper tool, one file per day in `storage/logs/traffic-bots-<date>.log`, kept for a set number of days (30 by
