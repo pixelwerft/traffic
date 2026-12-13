@@ -107,9 +107,11 @@ config is locked:
 
     The note comes in variants (eleven examples, or your own separated by a line `---`): a bot always gets the same
     one on the same page, different pages get different ones. A reference follows (`Ref. 4K7Q-92XM`, or `{code}`
-    where you want it), the same for a bot and a page every time, and optionally the same reference hidden in
-    invisible characters. **Traffic → Traces** lists each reference given out with a web search link, and reads the
-    references in a text pasted from another site: which bot fetched which page, and when.
+    where you want it): one for the whole Craft installation, the same on every site and page and for good, so one
+    web search shows every place a copied text turns up. Optionally the same reference is hidden in invisible
+    characters as well. **Traffic → Traces** shows the reference with a Google and Bing search, lists where source
+    notes went (bot, page, first and last day), and tells whether a text pasted from another site carries the
+    reference, visible or hidden.
 
   The answer of a single bot can also be changed on its page (AI → bot), next to its figures.
 
@@ -121,7 +123,7 @@ config is locked:
   scraper tool, one file per day in `storage/logs/traffic-bots-<date>.log` next to Craft's logs, deleted after a set
   number of days (30 by default; also on Craft's garbage collection). The page of a bot shows the newest 100 requests.
   People visiting the site are never logged. IP addresses are personal data, so mention the log in the privacy policy.
-- **Exceptions** – let a partner through whatever the rules say: with a secret key the plugin makes (sent in the
+- **Exceptions** – let a partner through whatever the rules say, on every site of the installation: with a secret key the plugin makes (sent in the
   header `X-Traffic-Key`, or added to a link as `?traffic_key=…`) or by IP address or range (`203.0.113.0/24`, IPv6
   too). A user agent alone proves nothing, so neither relies on it. The exceptions are part of the Apache, Nginx and
   Cloudflare rules. The rules page shows when each was last used and how often, and the request log names it – also

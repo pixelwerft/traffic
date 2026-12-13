@@ -70,7 +70,6 @@ class Watch extends Component
                 // log show every visit of the partner.
                 $key = $request->getHeaders()->get(Rules::KEY_HEADER) ?? $request->getQueryParam(Rules::KEY_PARAM);
                 $exception = Traffic::$plugin->rules->exceptionFor(
-                    $site->id,
                     is_string($key) ? $key : null,
                     $request->getUserIP(),
                 );
@@ -190,18 +189,18 @@ class Watch extends Component
             }
             $settings = Traffic::$plugin->rules->site($site->id);
             $text = Notices::pick(Notices::variants($settings['markText']), $bot . '|' . $path);
-            $code = Notices::code($site->id, $bot, $path);
+            $code = Notices::reference();
             if ($settings['markRef'] && !str_contains($text, '{code}')) {
                 $text .= ' Ref. {code}';
             }
             $traced = str_contains($text, '{code}') || $settings['markHidden'];
-            $text = Notices::fill($text, $this->placeholders($site) + ['code' => $code]);
+            $text = Notices::fill($text, $this->placeholders($site));
             if ($settings['markHidden']) {
                 $text .= Notices::hidden($code);
             }
             $response->content = Notices::mark($response->content, $text, $this->pageUrl());
             if ($traced) {
-                $this->recordTrace($code, $site->id, $bot, $path);
+                $this->recordTrace($site->id, $bot, $path);
             }
             // templates may have set their own cache headers in the meantime
             $this->noCache($response);
@@ -209,14 +208,13 @@ class Watch extends Component
     }
 
     /**
-     * Keeps a reference code that went out, with bot, page and the first and last day.
+     * Keeps where a source note with the reference went: bot, page and the first and last day.
      */
-    private function recordTrace(string $code, int $siteId, string $bot, string $path): void
+    private function recordTrace(int $siteId, string $bot, string $path): void
     {
         try {
             $today = (new DateTime('now', new \DateTimeZone(Craft::$app->getTimeZone())))->format('Y-m-d');
             Db::upsert(Install::TRACES, [
-                'code' => $code,
                 'siteId' => $siteId,
                 'agent' => mb_substr($bot, 0, 64),
                 'path' => $path,
@@ -233,18 +231,13 @@ class Watch extends Component
     }
 
     /**
-     * Traces, newest first, optionally only the given codes.
+     * Where source notes with the reference went, newest first.
      *
-     * @param string[]|null $codes
      * @return array<int,array<string,mixed>>
      */
-    public function traces(?array $codes = null, int $limit = 200): array
+    public function traces(int $limit = 200): array
     {
-        $query = (new Query())->from(Install::TRACES)->orderBy(['lastDate' => SORT_DESC, 'id' => SORT_DESC])->limit($limit);
-        if ($codes !== null) {
-            $query->where(['code' => $codes ?: ['']]);
-        }
-        return $query->all();
+        return (new Query())->from(Install::TRACES)->orderBy(['lastDate' => SORT_DESC, 'id' => SORT_DESC])->limit($limit)->all();
     }
 
     /**
@@ -270,6 +263,7 @@ class Watch extends Component
             'url' => $this->pageUrl(),
             'site' => (string)$site->getName(),
             'date' => Craft::$app->getFormatter()->asDate('now', 'short'),
+            'code' => Notices::reference(),
         ];
     }
 

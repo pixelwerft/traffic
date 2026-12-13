@@ -14,14 +14,15 @@ use pixelwerft\traffic\Traffic;
  *   of a site that copies it
  *
  * Placeholders in both texts: {domain}, {url} (the page that was fetched), {site} (name of the site), {date}, {code}
- * (the reference of this bot and page).
+ * (the reference of this installation).
  *
  * The source note can hold several variants, separated by a line with `---`. Which one a bot gets follows from the bot
  * and the page: the same scraper always gets the same text on the same page, different pages get different texts.
  *
- * The reference code is the same for a bot and a page every time (an HMAC with the site's security key), harmless to
- * look at (`4K7Q-92XM`), and unique enough to be searched for on the web. It can also be hidden in invisible
- * characters, which usually survive copy and paste. Each issued code is kept as a trace (bot, page, dates; no IP).
+ * The reference is one code per Craft installation (`4K7Q-92XM`): harmless to look at and unique enough to be searched
+ * for on the web, where it shows every place the copied text turns up. It follows from the installation's system UID,
+ * so it never changes and needs no setting. It can also be hidden in invisible characters, which usually survive copy
+ * and paste. Where the note went is kept as a trace (bot, page, dates; no IP).
  */
 final class Notices
 {
@@ -83,12 +84,12 @@ final class Notices
     }
 
     /**
-     * The reference of a bot on a page of a site: `XXXX-XXXX`, always the same for the same three.
+     * The reference of this Craft installation: `XXXX-XXXX`, the same on every site and every page, for good.
      */
-    public static function code(int $siteId, string $bot, string $path): string
+    public static function reference(): string
     {
-        $key = Craft::$app->getConfig()->getGeneral()->securityKey ?: 'traffic';
-        $hash = hash_hmac('sha256', $siteId . '|' . $bot . '|' . $path, 'traffic-trace|' . $key, true);
+        $seed = Craft::$app->getSystemUid() ?: (Craft::$app->getConfig()->getGeneral()->securityKey ?: 'traffic');
+        $hash = hash('sha256', 'traffic-reference|' . $seed, true);
         $bits = '';
         foreach (str_split(substr($hash, 0, 5)) as $byte) {
             $bits .= str_pad(decbin(ord($byte)), 8, '0', STR_PAD_LEFT);

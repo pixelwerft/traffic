@@ -13,12 +13,12 @@ All notable changes to this project are documented in this file. The format is b
 - Pro: the source note comes in variants – eleven examples in English and German, or your own, separated by a line
   `---`. A bot always gets the same variant on the same page, different pages get different ones, so a copier cannot
   filter out one sentence.
-- Pro: a reference with the source note (`Ref. XXXX-XXXX`, or `{code}` where you want it), the same for a bot and a
-  page every time and unique enough to search the web for. Optionally hidden as well, in invisible characters that
-  usually survive copy and paste.
-- Pro: «Traces» lists every reference given out (bot, page, first and last day, no IP) with a web search link, and
-  finds the references in a text pasted from another site – visible or hidden – and names where it came from.
-- Pro: exceptions per site – a partner is let through whatever the rules say, with a secret key in the header
+- Pro: a reference with the source note (`Ref. XXXX-XXXX`, or `{code}` where you want it): one for the whole Craft
+  installation, the same on every site and page, unique enough that one web search shows every copy. Optionally
+  hidden as well, in invisible characters that usually survive copy and paste.
+- Pro: «Traces» shows the reference with a Google and Bing search, lists where source notes went (bot, page, first
+  and last day, no IP), and tells whether a text pasted from another site carries the reference – visible or hidden.
+- Pro: exceptions for the whole installation – a partner is let through on every site whatever the rules say, with a secret key in the header
   `X-Traffic-Key` or in a link (`?traffic_key=…`, for a chatbot fetching a pasted link), or by IP address or range.
   They are part of the Apache, Nginx and Cloudflare rules too, and each shows when it was last used and how often –
   also for visits the rules would have let through anyway.

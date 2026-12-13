@@ -105,7 +105,7 @@
 
   {{ forms.lightswitchField({
     label: 'Add a reference'|t('traffic'),
-    instructions: 'Adds «Ref. XXXX-XXXX» to the note (or put {code} where you want it). The reference is the same for a bot and a page every time, harmless to look at and unique – search for it on the web to find copies. Listed under «Traces».'|t('traffic'),
+    instructions: 'Adds «Ref. XXXX-XXXX» to the note (or put {code} where you want it). One reference for the whole installation, the same on every site and page, harmless to look at and unique – search for it on the web to find every copy. Shown under «Traces».'|t('traffic'),
     name: 'markRef',
     on: robots.markRef,
   }) }}
@@ -153,6 +153,7 @@
   <pre class="code" style="background: var(--gray-050); padding: 12px; border-radius: 4px; white-space: pre-wrap;">{{ preview ?: '(empty)' }}</pre>
 
   <h2 style="margin-top: 28px;" id="exceptions">{{ 'Exceptions'|t('traffic') }}</h2>
+  <p class="tr-note"><strong>{{ 'They apply to every site of this installation.'|t('traffic') }}</strong></p>
   <p class="tr-note">{{ 'Let a partner through whatever the rules say – no 403, no notice, no source note. Either with a secret key the partner sends in the header {header} or adds to a link as {param}, or by the IP address of its server. A user agent alone is no proof: anyone can claim to be any bot. Exceptions are part of the server rules below, so copy them again after a change.'|t('traffic', { header: '<code>X-Traffic-Key</code>', param: '<code>?traffic_key=…</code>' })|raw }}</p>
   {% if exceptions|length %}
     <table class="data fullwidth" style="margin-bottom: 14px;">

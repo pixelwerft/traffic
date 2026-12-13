@@ -46,8 +46,8 @@ class Rules extends Component
     public const KEY_HEADER = 'X-Traffic-Key';
     public const KEY_PARAM = 'traffic_key';
 
-    /** @var array<int,array<int,array<string,mixed>>> */
-    private array $exceptionMemo = [];
+    /** @var array<int,array<string,mixed>>|null */
+    private ?array $exceptionMemo = null;
 
     /**
      * @return array<string,array{robots:?bool,answer:?string}> keyed by `category:<name>` and `bot:<token>`
@@ -170,7 +170,7 @@ class Rules extends Component
         $handle = $site->handle ?? 'site';
         [$hostFilter, $sharedHost] = $this->hostFilter($siteId);
         $tokens = $this->blockedTokens($siteId);
-        [$keys, $ips] = $this->allowLists($siteId);
+        [$keys, $ips] = $this->allowLists();
         $fingerprint = ServerRules::fingerprint($tokens, $hostFilter, $keys, $ips);
 
         $snippets = [];
@@ -191,7 +191,7 @@ class Rules extends Component
      */
     public function fingerprint(int $siteId): string
     {
-        [$keys, $ips] = $this->allowLists($siteId);
+        [$keys, $ips] = $this->allowLists();
         return ServerRules::fingerprint($this->blockedTokens($siteId), $this->hostFilter($siteId)[0], $keys, $ips);
     }
 
@@ -331,21 +331,20 @@ class Rules extends Component
     // -------------------------------------------------------------------------
 
     /**
-     * The exceptions of a site, oldest first.
+     * The exceptions, oldest first. They apply to every site of the installation.
      *
      * @return array<int,array{id:int,name:string,kind:string,value:string,lastDate:?string,hits:int}>
      */
-    public function exceptions(int $siteId): array
+    public function exceptions(): array
     {
-        if (!isset($this->exceptionMemo[$siteId])) {
-            $this->exceptionMemo[$siteId] = (new Query())
+        if ($this->exceptionMemo === null) {
+            $this->exceptionMemo = (new Query())
                 ->select(['id', 'name', 'kind', 'value', 'lastDate', 'hits'])
                 ->from(Install::EXCEPTIONS)
-                ->where(['siteId' => $siteId])
                 ->orderBy(['id' => SORT_ASC])
                 ->all();
         }
-        return $this->exceptionMemo[$siteId];
+        return $this->exceptionMemo;
     }
 
     /**
@@ -354,9 +353,9 @@ class Rules extends Component
      *
      * @return array<string,mixed>|null
      */
-    public function exceptionFor(int $siteId, ?string $key, ?string $ip): ?array
+    public function exceptionFor(?string $key, ?string $ip): ?array
     {
-        foreach ($this->exceptions($siteId) as $exception) {
+        foreach ($this->exceptions() as $exception) {
             if ($exception['kind'] === self::EXCEPTION_KEY) {
                 if ($key !== null && $key !== '' && hash_equals($exception['value'], $key)) {
                     return $exception;
@@ -389,7 +388,7 @@ class Rules extends Component
      *
      * @return string|null an error message, or null when it was added
      */
-    public function addException(int $siteId, string $name, string $kind, string $value = ''): ?string
+    public function addException(string $name, string $kind, string $value = ''): ?string
     {
         $name = mb_substr(trim($name), 0, 64);
         if ($name === '') {
@@ -406,41 +405,40 @@ class Rules extends Component
             return 'Unknown kind of exception';
         }
         Db::insert(Install::EXCEPTIONS, [
-            'siteId' => $siteId,
             'name' => $name,
             'kind' => $kind,
             'value' => $value,
         ]);
-        $this->forgetExceptions($siteId);
+        $this->forgetExceptions();
         return null;
     }
 
     /**
      * @param int[] $ids
      */
-    public function deleteExceptions(int $siteId, array $ids): void
+    public function deleteExceptions(array $ids): void
     {
         if ($ids) {
-            Db::delete(Install::EXCEPTIONS, ['siteId' => $siteId, 'id' => $ids]);
-            $this->forgetExceptions($siteId);
+            Db::delete(Install::EXCEPTIONS, ['id' => $ids]);
+            $this->forgetExceptions();
         }
     }
 
-    private function forgetExceptions(int $siteId): void
+    private function forgetExceptions(): void
     {
-        unset($this->exceptionMemo[$siteId]);
+        $this->exceptionMemo = null;
         Craft::$app->getCache()->delete(self::CACHE_HTACCESS);
     }
 
     /**
-     * Keys and IP ranges of a site, for the server rules.
+     * Keys and IP ranges, for the server rules of every site.
      *
      * @return array{0:string[],1:string[]}
      */
-    private function allowLists(int $siteId): array
+    private function allowLists(): array
     {
         $keys = $ips = [];
-        foreach ($this->exceptions($siteId) as $exception) {
+        foreach ($this->exceptions() as $exception) {
             if ($exception['kind'] === self::EXCEPTION_KEY) {
                 $keys[] = $exception['value'];
             } else {

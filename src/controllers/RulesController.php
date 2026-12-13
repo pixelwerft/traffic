@@ -43,7 +43,7 @@ class RulesController extends Controller
             'robots' => $rules->site($site->id),
             'preview' => $rules->robotsTxt($site->id),
             'server' => $rules->serverRules($site->id),
-            'exceptions' => $rules->exceptions($site->id),
+            'exceptions' => $rules->exceptions(),
             'siteHost' => parse_url((string)$site->getBaseUrl(), PHP_URL_HOST) ?: Craft::$app->getRequest()->getHostName(),
             'staticFile' => $rules->staticRobotsFile(),
             'robotsUrl' => UrlHelper::siteUrl('robots.txt', null, null, $site->id),
@@ -71,12 +71,12 @@ class RulesController extends Controller
         $rules = Traffic::$plugin->rules;
         $before = $rules->fingerprint($siteId);
         $rules->save($siteId, $this->collect($posted));
-        $rules->deleteExceptions($siteId, array_map('intval', (array)$this->request->getBodyParam('exceptionsDelete', [])));
+        $rules->deleteExceptions(array_map('intval', (array)$this->request->getBodyParam('exceptionsDelete', [])));
         $new = (array)$this->request->getBodyParam('exception', []);
         $error = null;
         if (trim((string)($new['name'] ?? '')) !== '' || trim((string)($new['ip'] ?? '')) !== '') {
             $kind = ($new['kind'] ?? '') === Rules::EXCEPTION_IP ? Rules::EXCEPTION_IP : Rules::EXCEPTION_KEY;
-            $error = $rules->addException($siteId, (string)($new['name'] ?? ''), $kind, (string)($new['ip'] ?? ''));
+            $error = $rules->addException((string)($new['name'] ?? ''), $kind, (string)($new['ip'] ?? ''));
         }
         $changed = $rules->fingerprint($siteId) !== $before;
         $rules->saveSite(

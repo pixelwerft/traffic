@@ -13,10 +13,9 @@ use craft\db\Table;
  * - `traffic_ai_hourly`: requests of AI bots per hour, site and bot, without paths – for the time of day.
  * - `traffic_ai_rules`: the AI rules per site (robots.txt and the answer – normal, 403, notice, source note – per
  *   category and per bot).
- * - `traffic_ai_traces`: the reference codes given to bots in a source note, with bot, page and dates – to find out
- *   where a copy came from.
- * - `traffic_ai_exceptions`: partners let through whatever the rules say – by a secret key in a request header or by
- *   IP address.
+ * - `traffic_ai_traces`: where a source note with the reference went – bot, page and dates.
+ * - `traffic_ai_exceptions`: partners let through whatever the rules say, on every site – by a secret key (header or
+ *   link) or by IP address.
  * - `traffic_sites`: per site, whether the plugin serves robots.txt and the text it starts with, and the texts of the
  *   notice and the source note.
  */
@@ -119,7 +118,6 @@ class Install extends Migration
     {
         $migration->createTable(self::TRACES, [
             'id' => $migration->primaryKey(),
-            'code' => $migration->char(9)->notNull(),
             'siteId' => $migration->integer()->notNull(),
             'agent' => $migration->string(64)->notNull(),
             'path' => $migration->string(255)->notNull(),
@@ -130,7 +128,7 @@ class Install extends Migration
             'dateUpdated' => $migration->dateTime()->notNull(),
             'uid' => $migration->uid(),
         ]);
-        $migration->createIndex(null, self::TRACES, ['code'], true);
+        $migration->createIndex(null, self::TRACES, ['siteId', 'agent', 'path'], true);
         $migration->createIndex(null, self::TRACES, ['siteId', 'lastDate']);
         $migration->addForeignKey(null, self::TRACES, ['siteId'], Table::SITES, ['id'], 'CASCADE');
     }
@@ -139,7 +137,6 @@ class Install extends Migration
     {
         $migration->createTable(self::EXCEPTIONS, [
             'id' => $migration->primaryKey(),
-            'siteId' => $migration->integer()->notNull(),
             'name' => $migration->string(64)->notNull(),
             'kind' => $migration->string(8)->notNull(),
             'value' => $migration->string(64)->notNull(),
@@ -149,8 +146,6 @@ class Install extends Migration
             'dateUpdated' => $migration->dateTime()->notNull(),
             'uid' => $migration->uid(),
         ]);
-        $migration->createIndex(null, self::EXCEPTIONS, ['siteId']);
-        $migration->addForeignKey(null, self::EXCEPTIONS, ['siteId'], Table::SITES, ['id'], 'CASCADE');
     }
 
     public function safeDown(): bool

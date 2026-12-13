@@ -9,8 +9,8 @@ use pixelwerft\traffic\Traffic;
 use yii\web\Response;
 
 /**
- * Traces of the reference codes in source notes: which bot got which code on which page, and a check field that finds
- * the codes in a text copied from another site. Pro, for users who manage the AI rules.
+ * The reference of this installation, with a web search for it, where source notes with it went, and a check field
+ * that finds it in a text copied from another site. Pro, for users who manage the AI rules.
  */
 class TracesController extends Controller
 {
@@ -29,14 +29,13 @@ class TracesController extends Controller
     }
 
     /**
-     * Finds the codes in a pasted text and shows where they came from.
+     * Finds references in a pasted text: this installation's, or codes that only look like one.
      */
     public function actionCheck(): Response
     {
         $this->requirePostRequest();
         $text = (string)$this->request->getBodyParam('text', '');
-        $found = Notices::findCodes($text);
-        return $this->renderPage($text, $found);
+        return $this->renderPage($text, Notices::findCodes($text));
     }
 
     /**
@@ -44,19 +43,12 @@ class TracesController extends Controller
      */
     private function renderPage(?string $text, ?array $found): Response
     {
-        $watch = Traffic::$plugin->watch;
-        $matches = [];
-        if ($found) {
-            foreach ($watch->traces(array_keys($found)) as $trace) {
-                $matches[$trace['code']] = $trace;
-            }
-        }
         return $this->renderTemplate('traffic/traces/index', [
             'pro' => Traffic::$plugin->isPro(),
-            'traces' => $watch->traces(),
+            'reference' => Notices::reference(),
+            'traces' => Traffic::$plugin->watch->traces(),
             'text' => $text,
             'found' => $found,
-            'matches' => $matches,
             'sites' => Craft::$app->getSites(),
         ]);
     }
